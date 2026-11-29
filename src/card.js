@@ -22,6 +22,8 @@ const I18N = {
     fallback_target: "Awaryjna (r32)", room_factor: "Waga temp. pok.", legend: "Kolor = temperatura",
     inactive: "nieaktywna gałąź", compressor_on: "SPRĘŻARKA ON", compressor_off: "SPRĘŻARKA OFF",
     sensor_ok: "czujnik OK", sensor_alarm: "ALARM czujnika", sensor_ignored: "czujnik pominięty",
+    power: "Pobór mocy", mode: "Tryb pracy", mode_off: "Wyłączona", mode_auto: "Auto",
+    mode_heatpump: "Tylko pompa ciepła", mode_heater: "Tylko grzałki", mode_hotwater: "Tylko CWU",
   },
   en: {
     outdoor: "Outdoor", heatstop: "heat stop", ground: "Ground loop", brine_pump: "Brine pump", brine_in: "Brine in",
@@ -33,6 +35,8 @@ const I18N = {
     fallback_target: "Fallback (r32)", room_factor: "Room factor", legend: "Colour = temperature",
     inactive: "inactive branch", compressor_on: "COMPRESSOR ON", compressor_off: "COMPRESSOR OFF",
     sensor_ok: "sensor OK", sensor_alarm: "sensor ALARM", sensor_ignored: "sensor ignored",
+    power: "Power", mode: "Operating mode", mode_off: "Off", mode_auto: "Auto",
+    mode_heatpump: "Heat pump only", mode_heater: "Heaters only", mode_hotwater: "Hot water only",
   },
 };
 
@@ -41,13 +45,14 @@ const ENTITY_KEYS = [
   "outdoor", "heatstop", "brine_in", "brine_out", "brine_pump", "brine_pump_speed", "compressor", "hot_gas", "current",
   "aux_3kw", "aux_6kw", "integral", "supply", "return", "supply_target", "supply_pump", "supply_pump_speed",
   "hotwater_production", "hotwater", "room_temperature", "setpoint", "indoor_target", "fallback_setpoint",
-  "room_factor", "alarm_indoor_sensor", "transmit",
+  "room_factor", "alarm_indoor_sensor", "transmit", "power", "mode",
 ];
 
 // Visual editor (gives the card the Config / Visibility / Layout tabs in HA). Groups follow the drawing.
 const EDITOR_GROUPS = [
   ["ground", ["outdoor", "heatstop", "brine_in", "brine_out", "brine_pump", "brine_pump_speed"]],
-  ["heat_pump", ["compressor", "hot_gas", "current", "aux_3kw", "aux_6kw", "integral", "supply_target"]],
+  ["heat_pump", ["mode", "compressor", "hot_gas", "current", "power", "aux_3kw", "aux_6kw", "integral",
+    "supply_target"]],
   ["heating_side", ["supply", "return", "supply_pump", "supply_pump_speed", "hotwater_production", "hotwater"]],
   ["room", ["room_temperature", "setpoint", "indoor_target", "fallback_setpoint", "room_factor", "alarm_indoor_sensor",
     "transmit"]],
@@ -68,6 +73,7 @@ const EDITOR_LABELS = {
     setpoint: "Temperatura zadana (przyciski −/+)", indoor_target: "Zadana aktywna (r03)",
     fallback_setpoint: "Zadana awaryjna (r32)", room_factor: "Waga temp. pokojowej",
     alarm_indoor_sensor: "Alarm czujnika pokojowego", transmit: "Nadawanie czujnika pokojowego (wyłącznik)",
+    power: "Pobór mocy (W / kW)", power_max: "Skala mocy (kW)", mode: "Tryb pracy",
   },
   en: {
     title: "Title", language: "Language", layout: "Drawing layout", entities: "Entities", device: "ESPHome device (fills in the entities)", ground: "Ground loop", heat_pump: "Heat pump",
@@ -82,7 +88,8 @@ const EDITOR_LABELS = {
     room_temperature: "Room temperature", setpoint: "Room setpoint (−/+ buttons)",
     indoor_target: "Active target (r03)", fallback_setpoint: "Fallback setpoint (r32)",
     room_factor: "Room factor", alarm_indoor_sensor: "Room sensor alarm",
-    transmit: "Room sensor transmission (switch)",
+    transmit: "Room sensor transmission (switch)", power: "Power (W / kW)", power_max: "Power scale (kW)",
+    mode: "Operating mode",
   },
 };
 
@@ -111,9 +118,11 @@ const FW_TO_CARD = {
   room_temperature: ["room_temperature", 2],     // ... loses to what thermia_room sends
   setpoint: ["setpoint", 2],
   transmit: ["transmit", 2],
+  setting_main_mode: ["mode", 1],
 };
 const SENSORS = ["sensor", "number", "input_number"];
 const BINARIES = ["binary_sensor", "switch", "input_boolean"];
+const SELECTS = ["select", "input_select"];
 const PUMP_DZ = /(pomp|pump).*(dz|brine|zrodl|ground)|(dz|brine|ground).*(pomp|pump)/;
 const PUMP_CO = /(pomp|pump).*(obieg|\bco\b|heating|circulation|supply)|(obieg|\bco\b|heating|circulation|supply).*(pomp|pump)/;
 const SPEED = /\bmoc\b|speed|predk|pwm/;
@@ -150,6 +159,10 @@ const KEYWORDS = [
   ["room_temperature", ["number", "input_number", "sensor"], /emul|(pok|room|wewn|indoor).*temp/,
     /zadan|setpoint|target|awaryj|fallback|waga|factor/,
     (n, st, eid) => (eid.startsWith("number.") ? 2 : 1)],
+  ["mode", SELECTS, /tryb|mode/, /smart|grid|\bsg\b|evu|map/],
+  // usually from a separate meter; only with a power unit (the pump speeds, "Pompa DŹ moc", are in %)
+  ["power", SENSORS, /\bmoc\b|power|pobor/, /speed|predk|max|limit|factor/,
+    (n, st) => (st && (st.attributes.device_class === "power" || /^k?W$/.test(st.attributes.unit_of_measurement)) ? 1 : 0)],
 ];
 
 function norm(s) {
@@ -221,7 +234,7 @@ function detectEntities(hass, deviceId) {
 
 // ---------- visual editor ----------
 function entitySelector(key, include) {
-  const domain = BINARY_KEYS.includes(key) ? BINARIES
+  const domain = BINARY_KEYS.includes(key) ? BINARIES : key === "mode" ? [...SELECTS, "sensor"]
     : key === "setpoint" ? ["number", "input_number"] : SENSORS;
   return { entity: include && include.length ? { domain, include_entities: include } : { domain } };
 }
@@ -253,6 +266,7 @@ function editorSchema(lang, deviceEntities) {
             },
           },
         },
+        { name: "power_max", selector: { number: { min: 0.5, max: 30, step: 0.5, mode: "box", unit_of_measurement: "kW" } } },
       ],
     },
     { name: "device", selector: { device: { filter: { integration: "esphome" } } } },
@@ -306,6 +320,8 @@ const CLICK_GROUPS = {
   room_factor: ["i18n:room_factor", "val-room-factor"],
   alarm_indoor_sensor: ["st-room-alarm"],
   transmit: ["ic-transmit"],
+  power: ["lbl-power", "power-track", "val-power"],
+  mode: ["mode"],
 };
 // Without a binary sensor, the pumps fall back to their speed entity.
 const CLICK_FALLBACK = { brine_pump: "brine_pump_speed", supply_pump: "supply_pump_speed", aux_3kw: "aux_6kw" };
@@ -314,6 +330,24 @@ const OFF = "#c4c7cc";
 const CHIP_OFF = "var(--secondary-background-color, #f1f3f4)";  // follows the HA theme (light / dark)
 const STOPS = [[-5, [37, 99, 235]], [5, [6, 182, 212]], [20, [34, 197, 94]], [35, [234, 179, 8]],
   [45, [249, 115, 22]], [55, [220, 38, 38]]];
+
+// Operating mode -> [icon colour, disc colour]. modeOf() recognises the esphome-thermia options (Off, Auto,
+// Heatpump only, Heater only, Hot water only) and similar wording (PL / EN) in an input_select; anything else
+// gets the cog icon and its own text.
+const MODE_STYLE = {
+  off: ["#5f6368", CHIP_OFF], auto: ["#1a73e8", "#e8f0fe"], heatpump: ["#137333", "#e6f4ea"],
+  heater: ["#c5221f", "#fce8e6"], hotwater: ["#b06000", "#fef7e0"], other: ["#5f6368", CHIP_OFF],
+};
+
+function modeOf(state) {
+  const n = norm(state);
+  if (/^(off|wyl)/.test(n)) return "off";
+  if (/auto/.test(n)) return "auto";
+  if (/hot ?water|cwu|dhw|ciepla woda/.test(n)) return "hotwater";
+  if (/heat ?pump|pompa|compressor|sprez/.test(n)) return "heatpump";
+  if (/heater|grzal|electric|elektr|aux/.test(n)) return "heater";
+  return "other";
+}
 
 // Same scale as src/schematic.py: -5 °C blue ... 55 °C red.
 function tcol(t) {
@@ -345,6 +379,7 @@ const STYLE = `
   svg .panel { fill: var(--secondary-background-color, #f8f9fa); }
   svg .lbl { fill: var(--secondary-text-color, #5f6368); }
   svg .val, svg .title { fill: var(--primary-text-color, #202124); }
+  svg #power-track { fill: var(--divider-color, #dadce0); }
   svg .click { cursor: pointer; }
   svg .hit { fill: transparent; cursor: pointer; }
   svg .hit:hover { fill: var(--primary-color, #03a9f4); fill-opacity: 0.08; }
@@ -378,6 +413,8 @@ class ThermiaHeatpumpCard extends HTMLElement {
     if (config.language && !I18N[config.language]) throw new Error("language: must be pl or en");
     if (config.layout && !LAYOUTS.includes(config.layout)) throw new Error("layout: must be auto, landscape or portrait");
     if (config.device !== undefined && typeof config.device !== "string") throw new Error("device: must be a device id");
+    if (config.power_max !== undefined && !(Number(config.power_max) > 0))
+      throw new Error("power_max: must be a number of kW above 0");
     this._config = config;
     this._ents = config.entities;
     this._detectedFor = undefined;
@@ -566,6 +603,16 @@ class ThermiaHeatpumpCard extends HTMLElement {
     return t;
   }
 
+  // Electric power in kW, whatever the entity's unit (W, kW, MW). Without a unit, values above 50 are taken as W.
+  _kw(key) {
+    const st = this._state(key);
+    const v = st ? parseFloat(st.state) : NaN;
+    const unit = st && st.attributes.unit_of_measurement;
+    if (unit === "kW") return v;
+    if (unit === "MW") return v * 1000;
+    return unit === "W" || v > 50 ? v / 1000 : v;
+  }
+
   // A pump runs if its binary sensor says so; without one, if its speed is above 0.
   _pumpOn(binKey, speedKey) {
     const on = this._on(binKey);
@@ -637,6 +684,42 @@ class ThermiaHeatpumpCard extends HTMLElement {
       Number.isFinite(integral) && integral < 0 ? "#c5221f" : undefined);
     this._temp("supply_target", "val-target");
     this._text("val-target-now", Number.isFinite(t1) ? ` (T1 ${this._fmt(t1, 1, " °C")})` : "");
+    // power: bar on a 0..power_max kW scale (the compressor's range); above it the aux heaters run: full and red.
+    // Without a power entity the row is hidden and the panel shortened.
+    const hasPower = !!this._ents.power;
+    for (const id of ["lbl-power", "power-track", "power-bar", "val-power"]) {
+      const el = this._el(id);
+      if (el) el.style.display = hasPower ? "" : "none";
+    }
+    const panel = this._el("target-panel");
+    if (panel) {
+      if (!panel.dataset.hFull) panel.dataset.hFull = panel.getAttribute("height");
+      panel.setAttribute("height", hasPower ? panel.dataset.hFull : panel.dataset.hShort);
+    }
+    const power = this._kw("power");
+    const powerMax = Number(this._config.power_max) || 3;
+    const over = power > powerMax;
+    const track = this._el("power-track");
+    const bar = this._el("power-bar");
+    if (track && bar) {
+      const f = Number.isFinite(power) ? Math.min(Math.max(power / powerMax, 0), 1) : 0;
+      bar.setAttribute("width", (Number(track.getAttribute("width")) * f).toFixed(1));
+      bar.style.fill = over ? "#ea4335" : "#1a73e8";
+    }
+    this._text("val-power", this._fmt(power, 2, " kW"), over ? "#c5221f" : "");
+    // operating mode: icon and text of the current mode; a click opens the entity (where it can be changed)
+    const modeEl = this._el("mode");
+    if (modeEl) modeEl.style.display = this._ents.mode ? "" : "none";
+    const modeSt = this._state("mode");
+    const modeLive = modeSt && modeSt.state !== "unavailable" && modeSt.state !== "unknown";
+    const mode = modeLive ? modeOf(modeSt.state) : "other";
+    for (const k of Object.keys(MODE_STYLE)) {
+      const ic = this._el(`ic-mode-${k}`);
+      if (ic) ic.style.display = k === mode ? "inline" : "none";
+    }
+    this._fill("ic-mode", MODE_STYLE[mode][0]);
+    this._fill("ic-mode-bg", MODE_STYLE[mode][1]);
+    this._text("val-mode", !modeLive ? "—" : mode === "other" ? modeSt.state : this._t(`mode_${mode}`));
 
     // heating / DHW side
     const dhw = this._on("hotwater_production") === true;
@@ -787,7 +870,7 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
       const kept = Object.fromEntries(Object.entries(cfg.entities).filter(([, v]) => own.has(v)));
       cfg.entities = { ...detectEntities(this._hass, cfg.device), ...kept };
     }
-    for (const k of ["device", "title", "language"]) if (!cfg[k]) delete cfg[k];
+    for (const k of ["device", "title", "language", "power_max"]) if (!cfg[k]) delete cfg[k];
     if (!cfg.layout || cfg.layout === "auto") delete cfg.layout;
     this._config = cfg;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: cfg }, bubbles: true, composed: true }));

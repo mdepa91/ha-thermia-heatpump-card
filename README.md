@@ -27,6 +27,10 @@ the colours follow the temperatures live.*
   `number.set_value` call.
 - **Click a value, its label or its icon** to open the more-info dialog of its entity.
 - **Aux heaters** are drawn in the supply line before the heating pump, with the total power on (0 / 3 / 6 / 9 kW).
+- **Power draw** (optional, any W / kW sensor, e.g. an energy meter): a bar on a 0–3 kW scale, the compressor's
+  range. Above the scale the aux heaters run: the bar is full and red. Change the scale with `power_max:`.
+- **Operating mode** (optional, esphome-thermia `setting_main_mode`): an icon for the current mode (off, auto, heat
+  pump only, heaters only, hot water only). Click it to open the entity and change the mode.
 - **Phones:** on a card narrower than 700 px the card switches to a portrait drawing (heating on top, heat pump in
   the middle, ground loop at the bottom), so the text stays readable. Force either one with `layout:`.
 - **Polish and English**, chosen automatically from the Home Assistant language, or forced with `language:`.
@@ -74,6 +78,7 @@ type: custom:thermia-heatpump-card
 title: Heat pump            # optional
 language: pl               # optional: pl | en, default = Home Assistant language
 layout: auto               # optional: auto | landscape | portrait, default auto (portrait below 700 px)
+power_max: 3               # optional: power bar scale in kW, default 3
 entities:
   outdoor: sensor.thermia_temp_outdoor
   heatstop: number.thermia_setting_heating_stop_temp
@@ -101,13 +106,15 @@ entities:
   room_factor: number.thermia_room_factor
   alarm_indoor_sensor: binary_sensor.thermia_alarm_indoor_sensor
   transmit: switch.thermia_room_sensor_transmission
+  power: sensor.heat_pump_power
+  mode: select.thermia_operating_mode
 ```
 
 Every key is optional. A missing or unavailable entity shows `—`.
 
 **Size:** the landscape drawing keeps its proportions (about 990 × 600), so its height follows the width the dashboard gives
 the card. The card asks for the full width of its section, but in a *Sections* view a section is a narrow column by
-default, and a card narrower than 700 px shows the portrait drawing (420 × 1075, at most 520 px wide) instead.
+default, and a card narrower than 700 px shows the portrait drawing (420 × 1105, at most 520 px wide) instead.
 For the landscape drawing, widen the section with `column_span`, or put the card in a *Panel* view:
 
 ```yaml
@@ -143,6 +150,8 @@ views:
 | `room_factor` | `setting_room_factor` | Room factor. At 0 the pump does not use the room sensor (it regulates to r32): the chip says "sensor ignored" |
 | `alarm_indoor_sensor` | `alarm_indoor_sensor` | "sensor OK" / "sensor ALARM" |
 | `transmit` | `transmit` (thermia_room) – a diagnostic `switch` | Transmission icon next to the alarm chip; while it is off the 303/304 line fades. A click opens the switch |
+| `power` | – (a separate meter, W or kW) | "Power" row with a bar on a 0..`power_max` kW scale; red above it (aux heaters). Hidden when not set |
+| `mode` | `setting_main_mode` – a `select` | Operating mode icon inside the heat pump (landscape) or under the room sensor (portrait). A click opens the select |
 
 While the pump does not use the room sensor (alarm, room factor 0 or transmission off), the display and the setpoint
 fade and the fallback setpoint (r32), the target in use, is highlighted.
@@ -180,7 +189,9 @@ python3 build.py            # regenerates src/heatpump*.svg and writes dist/ther
 Karta Lovelace z rysunkiem pompy ciepła Thermia / Danfoss. Pokazuje dolne źródło, obieg czynnika ze sprężarką,
 zawór trójdrogowy, ogrzewanie podłogowe (CO), zasobnik CWU i czujnik pokojowy. Rury mają kolor zależny od
 temperatury, a sprężarka i pompy obracają się, gdy pracują. Temperaturę zadaną zmienia się przyciskami − / +, a
-kliknięcie wartości otwiera szczegóły encji. Język (PL / EN) dobiera się automatycznie według ustawień Home
+kliknięcie wartości otwiera szczegóły encji. Opcjonalnie: pobór mocy jako pasek w skali 0–3 kW (`power`,
+`power_max`; powyżej skali, czyli na grzałkach, pasek robi się czerwony) i tryb pracy pompy jako ikona (`mode`),
+której kliknięcie otwiera encję i pozwala zmienić tryb. Język (PL / EN) dobiera się automatycznie według ustawień Home
 Assistanta albo przez `language:`. Na telefonie (karta węższa niż 700 px) rysunek układa się pionowo: CO / CWU na
 górze, pompa ciepła w środku, dolne źródło na dole; wymusza się to przez `layout:`. Konfiguracja: sekcja *Configuration* wyżej; klucze odpowiadają encjom z
 esphome-thermia i esphome-thermia-room.

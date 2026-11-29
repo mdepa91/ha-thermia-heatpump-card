@@ -4,7 +4,7 @@
  * temperature. Source: src/card.js + src/heatpump.svg, built into dist/ by build.py.
  */
 
-const CARD_VERSION = "0.3.2";
+const CARD_VERSION = "0.4.0";
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" viewBox="0 0 990 600" font-family="Helvetica, Arial, sans-serif" font-size="13">
 <defs>
   <style>
@@ -28,7 +28,7 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" vi
   </linearGradient>
 </defs>
 <rect class="bg" width="990" height="600" fill="#f1f3f4"/>
-<rect class="box" x="300" y="110" width="300" height="384" rx="12" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
+<rect class="box" x="300" y="110" width="300" height="408" rx="12" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
 <g id="outdoor">
 <circle cx="40" cy="38" r="14" fill="#fbbc04"/>
 <path d="M30,62 a12,12 0 0 1 7,-21 a16,16 0 0 1 29,4 a10,10 0 0 1 2,20 h-34 a9,9 0 0 1 -4,-3 z" fill="#ffffff" stroke="#9aa0a6" stroke-width="1.5"/>
@@ -82,13 +82,30 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" vi
 <rect id="st-compressor-bg" x="392" y="182" width="116" height="20" rx="10" fill="#e6f4ea"/>
 <text id="st-compressor" x="450" y="196" text-anchor="middle" class="tag" fill="#137333">SPRĘŻARKA ON</text>
 <text id="val-hot-gas" x="512" y="140" text-anchor="middle" class="val" style="fill:#dc2626">72 °C</text>
-<rect x="316" y="392" width="268" height="88" rx="8" class="panel" fill="#f8f9fa" stroke="#dadce0"/>
+<g id="mode">
+<circle id="ic-mode-bg" cx="450" cy="240" r="20" fill="#e8f0fe"/>
+<g id="ic-mode" transform="translate(438,228) scale(1)" fill="#1a73e8">
+<path id="ic-mode-off" d="M13,3H11V13H13V3M17.83,5.17L16.41,6.59C18.05,7.91 19,9.9 19,12A7,7 0 0,1 12,19C8.14,19 5,15.88 5,12C5,9.91 5.95,7.91 7.58,6.58L6.17,5.17C2.38,8.39 1.92,14.07 5.14,17.86C8.36,21.64 14.04,22.1 17.83,18.88C19.85,17.17 21,14.65 21,12C21,9.37 19.84,6.87 17.83,5.17Z" display="none"/>
+<path id="ic-mode-auto" d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22C12.4 22 12.7 22 13.1 21.9L15.4 15.3L14.8 14.7C15.5 14 16 13 16 11.9C16 11.2 15.8 10.5 15.4 9.9L17.6 7.7C18.5 9 19 10.4 19 12H20C20.3 12 20.6 12.1 20.8 12.2C20.8 12.2 20.9 12.2 20.9 12.3C21.3 12.5 21.7 12.9 21.9 13.4C22 12.9 22 12.5 22 12C22 6.5 17.5 2 12 2M14 8.6C13.4 8.2 12.7 8 12 8C9.8 8 8 9.8 8 12C8 13.1 8.4 14.1 9.2 14.8L7.1 16.9C5.8 15.7 5 13.9 5 12C5 8.1 8.1 5 12 5C13.6 5 15 5.5 16.2 6.4L14 8.6M20 14H18L14.8 23H16.7L17.4 21H20.6L21.3 23H23.2L20 14M17.8 19.7L19 16L20.2 19.7H17.8Z"/>
+<path id="ic-mode-heatpump" d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M12.75 7.08C13.57 7.2 14.32 7.5 14.95 8L12.75 10.19V7.08M11.25 7.08V10.19L9.05 8C9.68 7.5 10.43 7.2 11.25 7.08M8 9.05L10.19 11.25H7.08C7.2 10.43 7.5 9.68 8 9.05M7.08 12.75H10.19L8 14.95C7.5 14.32 7.2 13.57 7.08 12.75M11.25 16.92C10.43 16.8 9.68 16.5 9.05 16L11.25 13.81V16.92M12 13C11.45 13 11 12.55 11 12S11.45 11 12 11 13 11.45 13 12 12.55 13 12 13M12.75 16.92V13.81L14.95 16C14.32 16.5 13.57 16.8 12.75 16.92M16 14.95L13.81 12.75H16.92C16.8 13.57 16.5 14.32 16 14.95M13.81 11.25L16 9.05C16.5 9.69 16.8 10.44 16.92 11.25H13.81Z" display="none"/>
+<path id="ic-mode-heater" d="M19 17C20.21 17 22 16.2 22 14S20.21 11 19 11H17V9H19C21.2 9 22 7.21 22 6C22 3.8 20.21 3 19 3H17V2H16V3H8V2H7V3H2V5H7V7H5C3.79 7 2 7.8 2 10S3.79 13 5 13H7V15H5C3.79 15 2 15.8 2 18S3.79 21 5 21H7V22H8V21H16V22H17V21H22V19H17V17H19M19 13C19.45 13 20 13.19 20 14S19.45 15 19 15H17V13H19M16 11H8V9H16V11M19 5C19.45 5 20 5.2 20 6C20 6.45 19.81 7 19 7H17V5H19M8 5H16V7H8V5M5 11C4.55 11 4 10.81 4 10S4.55 9 5 9H7V11H5M8 13H16V15H8V13M5 19C4.55 19 4 18.81 4 18S4.55 17 5 17H7V19H5M16 19H8V17H16V19Z" display="none"/>
+<path id="ic-mode-hotwater" d="M8 2C6.89 2 6 2.89 6 4V16C6 17.11 6.89 18 8 18H9V20H6V22H9C10.11 22 11 21.11 11 20V18H13V20C13 21.11 13.89 22 15 22H18V20H15V18H16C17.11 18 18 17.11 18 16V4C18 2.89 17.11 2 16 2H8M12 4.97A2 2 0 0 1 14 6.97A2 2 0 0 1 12 8.97A2 2 0 0 1 10 6.97A2 2 0 0 1 12 4.97M10 14.5H14V16H10V14.5Z" display="none"/>
+<path id="ic-mode-other" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" display="none"/>
+</g>
+<text x="450" y="278" text-anchor="middle" class="lbl" font-size="11" data-i18n="mode">Tryb pracy</text>
+<text id="val-mode" x="450" y="295" text-anchor="middle" class="val" font-size="13">Auto</text>
+</g>
+<rect id="target-panel" x="316" y="392" width="268" height="112" data-h-short="88" rx="8" class="panel" fill="#f8f9fa" stroke="#dadce0"/>
 <text x="330" y="416" class="lbl" data-i18n="integral">Integral</text>
 <text id="val-integral" x="570" y="416" text-anchor="end" class="val">-120 °C·min</text>
 <text x="330" y="440" class="lbl" data-i18n="supply_target">Zasilanie zadana</text>
 <text x="570" y="440" text-anchor="end"><tspan id="val-target" class="val" fill="#f0990e">39.0 °C</tspan><tspan id="val-target-now" class="lbl"> (T1 38.2 °C)</tspan></text>
 <text x="330" y="464" class="lbl" data-i18n="current">Prąd</text>
 <text id="val-current" x="570" y="464" text-anchor="end" class="val">6.2 A</text>
+<text id="lbl-power" x="330" y="488" class="lbl" data-i18n="power">Pobór mocy</text>
+<rect id="power-track" x="400" y="479" width="106" height="8" rx="4" fill="#dadce0"/>
+<rect id="power-bar" x="400" y="479" width="65.4" height="8" rx="4" fill="#1a73e8"/>
+<text id="val-power" x="570" y="488" text-anchor="end" class="val">1.85 kW</text>
 <g transform="translate(-40,0)">
 <path id="pipe-supply" class="pipe" stroke="#ef9f0c" d="M615,200 H750"/>
 <path id="pipe-co-supply" class="pipe" stroke="#ef9f0c" d="M776,200 H835 V125 H872"/>
@@ -209,7 +226,7 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" vi
 <text x="540" y="586" text-anchor="middle" class="lbl" font-size="10">55°</text>
 <path d="M570,569 h34" class="pipe" stroke="#c4c7cc"/><text x="612" y="573" class="lbl" font-size="11" data-i18n="inactive">nieaktywna gałąź</text>
 </svg>`;
-const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="1075" viewBox="0 0 420 1075" font-family="Helvetica, Arial, sans-serif" font-size="13">
+const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="1105" viewBox="0 0 420 1105" font-family="Helvetica, Arial, sans-serif" font-size="13">
 <defs>
   <style>
     .pipe{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
@@ -231,8 +248,8 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
     <stop id="grad-floor-out" offset="1" stop-color="#d6b511"/>
   </linearGradient>
 </defs>
-<rect class="bg" width="420" height="1075" fill="#f1f3f4"/>
-<rect class="box" x="20" y="460" width="380" height="360" rx="12" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
+<rect class="bg" width="420" height="1105" fill="#f1f3f4"/>
+<rect class="box" x="20" y="460" width="380" height="390" rx="12" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
 <g id="outdoor">
 <circle cx="40" cy="38" r="14" fill="#fbbc04"/>
 <path d="M30,62 a12,12 0 0 1 7,-21 a16,16 0 0 1 29,4 a10,10 0 0 1 2,20 h-34 a9,9 0 0 1 -4,-3 z" fill="#ffffff" stroke="#9aa0a6" stroke-width="1.5"/>
@@ -323,6 +340,19 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
 <rect id="st-room-alarm" x="1045" y="466" width="104" height="20" rx="10" fill="#e6f4ea"/>
 <text id="st-room-alarm-text" x="1097" y="480" text-anchor="middle" class="tag" fill="#137333">czujnik OK</text>
 </g>
+<g id="mode">
+<circle id="ic-mode-bg" cx="70" cy="378" r="16" fill="#e8f0fe"/>
+<g id="ic-mode" transform="translate(60.4,368.4) scale(0.8)" fill="#1a73e8">
+<path id="ic-mode-off" d="M13,3H11V13H13V3M17.83,5.17L16.41,6.59C18.05,7.91 19,9.9 19,12A7,7 0 0,1 12,19C8.14,19 5,15.88 5,12C5,9.91 5.95,7.91 7.58,6.58L6.17,5.17C2.38,8.39 1.92,14.07 5.14,17.86C8.36,21.64 14.04,22.1 17.83,18.88C19.85,17.17 21,14.65 21,12C21,9.37 19.84,6.87 17.83,5.17Z" display="none"/>
+<path id="ic-mode-auto" d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22C12.4 22 12.7 22 13.1 21.9L15.4 15.3L14.8 14.7C15.5 14 16 13 16 11.9C16 11.2 15.8 10.5 15.4 9.9L17.6 7.7C18.5 9 19 10.4 19 12H20C20.3 12 20.6 12.1 20.8 12.2C20.8 12.2 20.9 12.2 20.9 12.3C21.3 12.5 21.7 12.9 21.9 13.4C22 12.9 22 12.5 22 12C22 6.5 17.5 2 12 2M14 8.6C13.4 8.2 12.7 8 12 8C9.8 8 8 9.8 8 12C8 13.1 8.4 14.1 9.2 14.8L7.1 16.9C5.8 15.7 5 13.9 5 12C5 8.1 8.1 5 12 5C13.6 5 15 5.5 16.2 6.4L14 8.6M20 14H18L14.8 23H16.7L17.4 21H20.6L21.3 23H23.2L20 14M17.8 19.7L19 16L20.2 19.7H17.8Z"/>
+<path id="ic-mode-heatpump" d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M12.75 7.08C13.57 7.2 14.32 7.5 14.95 8L12.75 10.19V7.08M11.25 7.08V10.19L9.05 8C9.68 7.5 10.43 7.2 11.25 7.08M8 9.05L10.19 11.25H7.08C7.2 10.43 7.5 9.68 8 9.05M7.08 12.75H10.19L8 14.95C7.5 14.32 7.2 13.57 7.08 12.75M11.25 16.92C10.43 16.8 9.68 16.5 9.05 16L11.25 13.81V16.92M12 13C11.45 13 11 12.55 11 12S11.45 11 12 11 13 11.45 13 12 12.55 13 12 13M12.75 16.92V13.81L14.95 16C14.32 16.5 13.57 16.8 12.75 16.92M16 14.95L13.81 12.75H16.92C16.8 13.57 16.5 14.32 16 14.95M13.81 11.25L16 9.05C16.5 9.69 16.8 10.44 16.92 11.25H13.81Z" display="none"/>
+<path id="ic-mode-heater" d="M19 17C20.21 17 22 16.2 22 14S20.21 11 19 11H17V9H19C21.2 9 22 7.21 22 6C22 3.8 20.21 3 19 3H17V2H16V3H8V2H7V3H2V5H7V7H5C3.79 7 2 7.8 2 10S3.79 13 5 13H7V15H5C3.79 15 2 15.8 2 18S3.79 21 5 21H7V22H8V21H16V22H17V21H22V19H17V17H19M19 13C19.45 13 20 13.19 20 14S19.45 15 19 15H17V13H19M16 11H8V9H16V11M19 5C19.45 5 20 5.2 20 6C20 6.45 19.81 7 19 7H17V5H19M8 5H16V7H8V5M5 11C4.55 11 4 10.81 4 10S4.55 9 5 9H7V11H5M8 13H16V15H8V13M5 19C4.55 19 4 18.81 4 18S4.55 17 5 17H7V19H5M16 19H8V17H16V19Z" display="none"/>
+<path id="ic-mode-hotwater" d="M8 2C6.89 2 6 2.89 6 4V16C6 17.11 6.89 18 8 18H9V20H6V22H9C10.11 22 11 21.11 11 20V18H13V20C13 21.11 13.89 22 15 22H18V20H15V18H16C17.11 18 18 17.11 18 16V4C18 2.89 17.11 2 16 2H8M12 4.97A2 2 0 0 1 14 6.97A2 2 0 0 1 12 8.97A2 2 0 0 1 10 6.97A2 2 0 0 1 12 4.97M10 14.5H14V16H10V14.5Z" display="none"/>
+<path id="ic-mode-other" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" display="none"/>
+</g>
+<text x="70" y="412" text-anchor="middle" class="lbl" font-size="11" data-i18n="mode">Tryb pracy</text>
+<text id="val-mode" x="70" y="428" text-anchor="middle" class="val" font-size="12">Auto</text>
+</g>
 <rect class="box" x="174" y="105" width="104" height="165" rx="8" fill="#ffffff" stroke="#dadce0"/>
 <text x="226" y="97" text-anchor="middle" class="title" data-i18n="heating">CO</text>
 <path id="pipe-co-supply" class="pipe" stroke="#ef9f0c" d="M180,293 V258"/>
@@ -358,19 +388,19 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
 <text id="lbl-t1" x="200" y="404" class="lbl">T1</text><text id="val-t1" x="218" y="404" class="val" style="fill:#ef9f0c">38.2 °C</text>
 <text id="lbl-t2" x="322" y="366" class="lbl">T2</text><text id="val-t2" x="340" y="366" class="val" style="fill:#d6b511">33.5 °C</text>
 <text x="34" y="484" class="title" data-i18n="heat_pump">Pompa ciepła</text>
-<path id="ref-suction" class="ref" stroke="#2563eb" d="M290,775 H370 V674"/>
-<path id="ref-discharge" class="ref" stroke="#dc2626" d="M370,626 V525 H290"/>
-<path id="ref-liquid" class="ref" stroke="#d6b511" d="M150,525 H70 V634"/>
-<path id="ref-expanded" class="ref" stroke="#2563eb" d="M70,666 V775 H150"/>
-<path d="M-5,-5 L5,0 L-5,5" transform="translate(330,775) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-5,-5 L5,0 L-5,5" transform="translate(370,715) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="ref-suction" class="ref" stroke="#2563eb" d="M290,805 H370 V684"/>
+<path id="ref-discharge" class="ref" stroke="#dc2626" d="M370,636 V525 H290"/>
+<path id="ref-liquid" class="ref" stroke="#d6b511" d="M150,525 H70 V644"/>
+<path id="ref-expanded" class="ref" stroke="#2563eb" d="M70,676 V805 H150"/>
+<path d="M-5,-5 L5,0 L-5,5" transform="translate(330,805) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-5,-5 L5,0 L-5,5" transform="translate(370,745) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(370,585) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(330,525) rotate(180)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(110,525) rotate(180)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(70,585) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-5,-5 L5,0 L-5,5" transform="translate(70,715) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-5,-5 L5,0 L-5,5" transform="translate(110,775) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(220,775) rotate(-90) translate(-350,-240)">
+<path d="M-5,-5 L5,0 L-5,5" transform="translate(70,745) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-5,-5 L5,0 L-5,5" transform="translate(110,805) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(220,805) rotate(-90) translate(-350,-240)">
 <rect id="evaporator" x="325" y="170" width="50" height="140" rx="10" fill="#0f9edb" fill-opacity="0.25" stroke="#5f6368" stroke-width="1.5"/>
 <path id="coil-evaporator" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325" fill="none" stroke="#0f9edb" stroke-width="4" stroke-linejoin="round"/>
 </g>
@@ -379,39 +409,43 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
 <path id="coil-condenser" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615" fill="none" stroke="#ef9f0c" stroke-width="4" stroke-linejoin="round"/>
 </g>
 <text x="220" y="566" text-anchor="middle" class="lbl" font-size="10" data-i18n="condenser">skraplacz</text>
-<text x="220" y="742" text-anchor="middle" class="lbl" font-size="10" data-i18n="evaporator">parownik</text>
-<g id="compressor" transform="translate(370,650)"><circle id="st-compressor-disc" r="24" fill="#7cb342" stroke="#ffffff" stroke-width="3"/><g id="compressor-fan" class="fan spin" fill="#ffffff"><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(0)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(45)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(90)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(135)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(180)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(225)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(270)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(315)"/><circle r="3.5" fill="#ffffff"/></g></g>
-<g id="expansion-valve" transform="translate(70,650) rotate(90)"><rect x="-16" y="-9" width="32" height="18" rx="4" fill="#e8eaed" stroke="#5f6368" stroke-width="1.5"/><path d="M-9,-9 V9 M9,-9 V9" stroke="#9aa0a6"/></g>
-<text x="44" y="650" transform="rotate(-90,44,650)" text-anchor="middle" class="lbl" font-size="10" data-i18n="expansion_valve">zawór rozprężny</text>
-<rect id="st-compressor-bg" x="248" y="596" width="116" height="20" rx="10" fill="#e6f4ea"/>
-<text id="st-compressor" x="306" y="610" text-anchor="middle" class="tag" fill="#137333">SPRĘŻARKA ON</text>
+<text x="220" y="772" text-anchor="middle" class="lbl" font-size="10" data-i18n="evaporator">parownik</text>
+<g id="compressor" transform="translate(370,660)"><circle id="st-compressor-disc" r="24" fill="#7cb342" stroke="#ffffff" stroke-width="3"/><g id="compressor-fan" class="fan spin" fill="#ffffff"><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(0)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(45)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(90)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(135)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(180)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(225)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(270)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(315)"/><circle r="3.5" fill="#ffffff"/></g></g>
+<g id="expansion-valve" transform="translate(70,660) rotate(90)"><rect x="-16" y="-9" width="32" height="18" rx="4" fill="#e8eaed" stroke="#5f6368" stroke-width="1.5"/><path d="M-9,-9 V9 M9,-9 V9" stroke="#9aa0a6"/></g>
+<text x="44" y="660" transform="rotate(-90,44,660)" text-anchor="middle" class="lbl" font-size="10" data-i18n="expansion_valve">zawór rozprężny</text>
+<rect id="st-compressor-bg" x="248" y="606" width="116" height="20" rx="10" fill="#e6f4ea"/>
+<text id="st-compressor" x="306" y="620" text-anchor="middle" class="tag" fill="#137333">SPRĘŻARKA ON</text>
 <text id="val-hot-gas" x="330" y="513" text-anchor="middle" class="val" style="fill:#dc2626">72 °C</text>
-<rect x="84" y="624" width="250" height="100" rx="8" class="panel" fill="#f8f9fa" stroke="#dadce0"/>
-<text x="96" y="644" class="lbl" data-i18n="integral">Integral</text>
-<text id="val-integral" x="322" y="644" text-anchor="end" class="val">-120 °C·min</text>
-<text x="96" y="666" class="lbl" data-i18n="supply_target">Zasilanie zadana</text>
-<text x="322" y="666" text-anchor="end"><tspan id="val-target" class="val" fill="#f0990e">39.0 °C</tspan></text>
-<text x="322" y="684" text-anchor="end"><tspan id="val-target-now" class="lbl"> (T1 38.2 °C)</tspan></text>
-<text x="96" y="706" class="lbl" data-i18n="current">Prąd</text>
-<text id="val-current" x="322" y="706" text-anchor="end" class="val">6.2 A</text>
-<rect x="10" y="940" width="400" height="125" rx="6" fill="url(#soil)"/>
-<rect x="10" y="934" width="400" height="8" fill="#34a853"/>
-<text x="300" y="974" class="title" style="fill:#ffffff" data-i18n="ground">Dolne źródło</text>
-<path id="pipe-borehole-up" class="pipe" stroke="#0f9edb" d="M260,1025 Q220,1065 180,1025 V940"/>
-<path id="pipe-borehole-down" class="pipe" stroke="#1a81e3" d="M260,940 V1025"/>
-<path id="pipe-brine-in" class="pipe" stroke="#0f9edb" d="M180,940 V800"/>
-<path id="pipe-brine-out" class="pipe" stroke="#1a81e3" d="M260,800 V940"/>
-<path d="M-5,-5 L5,0 L-5,5" transform="translate(180,990) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-5,-5 L5,0 L-5,5" transform="translate(260,990) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-5,-5 L5,0 L-5,5" transform="translate(180,912) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-5,-5 L5,0 L-5,5" transform="translate(260,840) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<g id="brine-pump" transform="translate(180,860)"><circle r="19" fill="#ffffff" stroke="#5f6368" stroke-width="2"/><g id="st-brine-pump" class="impeller spin" fill="#1a73e8"><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(0)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(90)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(180)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(270)"/><circle r="3" fill="#ffffff" stroke="#5f6368"/></g></g>
-<text x="154" y="856" text-anchor="end" class="lbl" data-i18n="brine_pump">Pompa DŹ</text>
-<text id="val-brine-pwm" x="154" y="874" text-anchor="end" class="val">65 %</text>
-<text x="154" y="908" text-anchor="end" class="lbl" data-i18n="brine_in">DŹ wejście</text>
-<text id="val-brine-in" x="154" y="924" text-anchor="end" class="val" style="fill:#0f9edb">2.1 °C</text>
-<text x="280" y="856" class="lbl" data-i18n="brine_out">DŹ wyjście</text>
-<text id="val-brine-out" x="280" y="872" class="val" style="fill:#1a81e3">-1.4 °C</text>
+<rect id="target-panel" x="84" y="634" width="250" height="122" data-h-short="100" rx="8" class="panel" fill="#f8f9fa" stroke="#dadce0"/>
+<text x="96" y="654" class="lbl" data-i18n="integral">Integral</text>
+<text id="val-integral" x="322" y="654" text-anchor="end" class="val">-120 °C·min</text>
+<text x="96" y="676" class="lbl" data-i18n="supply_target">Zasilanie zadana</text>
+<text x="322" y="676" text-anchor="end"><tspan id="val-target" class="val" fill="#f0990e">39.0 °C</tspan></text>
+<text x="322" y="694" text-anchor="end"><tspan id="val-target-now" class="lbl"> (T1 38.2 °C)</tspan></text>
+<text x="96" y="716" class="lbl" data-i18n="current">Prąd</text>
+<text id="val-current" x="322" y="716" text-anchor="end" class="val">6.2 A</text>
+<text id="lbl-power" x="96" y="738" class="lbl" data-i18n="power">Pobór mocy</text>
+<rect id="power-track" x="166" y="729" width="92" height="8" rx="4" fill="#dadce0"/>
+<rect id="power-bar" x="166" y="729" width="56.7" height="8" rx="4" fill="#1a73e8"/>
+<text id="val-power" x="322" y="738" text-anchor="end" class="val">1.85 kW</text>
+<rect x="10" y="970" width="400" height="125" rx="6" fill="url(#soil)"/>
+<rect x="10" y="964" width="400" height="8" fill="#34a853"/>
+<text x="300" y="1004" class="title" style="fill:#ffffff" data-i18n="ground">Dolne źródło</text>
+<path id="pipe-borehole-up" class="pipe" stroke="#0f9edb" d="M260,1055 Q220,1095 180,1055 V970"/>
+<path id="pipe-borehole-down" class="pipe" stroke="#1a81e3" d="M260,970 V1055"/>
+<path id="pipe-brine-in" class="pipe" stroke="#0f9edb" d="M180,970 V830"/>
+<path id="pipe-brine-out" class="pipe" stroke="#1a81e3" d="M260,830 V970"/>
+<path d="M-5,-5 L5,0 L-5,5" transform="translate(180,1020) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-5,-5 L5,0 L-5,5" transform="translate(260,1020) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-5,-5 L5,0 L-5,5" transform="translate(180,942) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-5,-5 L5,0 L-5,5" transform="translate(260,870) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="brine-pump" transform="translate(180,890)"><circle r="19" fill="#ffffff" stroke="#5f6368" stroke-width="2"/><g id="st-brine-pump" class="impeller spin" fill="#1a73e8"><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(0)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(90)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(180)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(270)"/><circle r="3" fill="#ffffff" stroke="#5f6368"/></g></g>
+<text x="154" y="886" text-anchor="end" class="lbl" data-i18n="brine_pump">Pompa DŹ</text>
+<text id="val-brine-pwm" x="154" y="904" text-anchor="end" class="val">65 %</text>
+<text x="154" y="938" text-anchor="end" class="lbl" data-i18n="brine_in">DŹ wejście</text>
+<text id="val-brine-in" x="154" y="954" text-anchor="end" class="val" style="fill:#0f9edb">2.1 °C</text>
+<text x="280" y="886" class="lbl" data-i18n="brine_out">DŹ wyjście</text>
+<text id="val-brine-out" x="280" y="902" class="val" style="fill:#1a81e3">-1.4 °C</text>
 </svg>`;
 // Below this card width (px) the portrait drawing is used (layout: auto).
 const PORTRAIT_BELOW = 700;
@@ -428,6 +462,8 @@ const I18N = {
     fallback_target: "Awaryjna (r32)", room_factor: "Waga temp. pok.", legend: "Kolor = temperatura",
     inactive: "nieaktywna gałąź", compressor_on: "SPRĘŻARKA ON", compressor_off: "SPRĘŻARKA OFF",
     sensor_ok: "czujnik OK", sensor_alarm: "ALARM czujnika", sensor_ignored: "czujnik pominięty",
+    power: "Pobór mocy", mode: "Tryb pracy", mode_off: "Wyłączona", mode_auto: "Auto",
+    mode_heatpump: "Tylko pompa ciepła", mode_heater: "Tylko grzałki", mode_hotwater: "Tylko CWU",
   },
   en: {
     outdoor: "Outdoor", heatstop: "heat stop", ground: "Ground loop", brine_pump: "Brine pump", brine_in: "Brine in",
@@ -439,6 +475,8 @@ const I18N = {
     fallback_target: "Fallback (r32)", room_factor: "Room factor", legend: "Colour = temperature",
     inactive: "inactive branch", compressor_on: "COMPRESSOR ON", compressor_off: "COMPRESSOR OFF",
     sensor_ok: "sensor OK", sensor_alarm: "sensor ALARM", sensor_ignored: "sensor ignored",
+    power: "Power", mode: "Operating mode", mode_off: "Off", mode_auto: "Auto",
+    mode_heatpump: "Heat pump only", mode_heater: "Heaters only", mode_hotwater: "Hot water only",
   },
 };
 
@@ -447,13 +485,14 @@ const ENTITY_KEYS = [
   "outdoor", "heatstop", "brine_in", "brine_out", "brine_pump", "brine_pump_speed", "compressor", "hot_gas", "current",
   "aux_3kw", "aux_6kw", "integral", "supply", "return", "supply_target", "supply_pump", "supply_pump_speed",
   "hotwater_production", "hotwater", "room_temperature", "setpoint", "indoor_target", "fallback_setpoint",
-  "room_factor", "alarm_indoor_sensor", "transmit",
+  "room_factor", "alarm_indoor_sensor", "transmit", "power", "mode",
 ];
 
 // Visual editor (gives the card the Config / Visibility / Layout tabs in HA). Groups follow the drawing.
 const EDITOR_GROUPS = [
   ["ground", ["outdoor", "heatstop", "brine_in", "brine_out", "brine_pump", "brine_pump_speed"]],
-  ["heat_pump", ["compressor", "hot_gas", "current", "aux_3kw", "aux_6kw", "integral", "supply_target"]],
+  ["heat_pump", ["mode", "compressor", "hot_gas", "current", "power", "aux_3kw", "aux_6kw", "integral",
+    "supply_target"]],
   ["heating_side", ["supply", "return", "supply_pump", "supply_pump_speed", "hotwater_production", "hotwater"]],
   ["room", ["room_temperature", "setpoint", "indoor_target", "fallback_setpoint", "room_factor", "alarm_indoor_sensor",
     "transmit"]],
@@ -474,6 +513,7 @@ const EDITOR_LABELS = {
     setpoint: "Temperatura zadana (przyciski −/+)", indoor_target: "Zadana aktywna (r03)",
     fallback_setpoint: "Zadana awaryjna (r32)", room_factor: "Waga temp. pokojowej",
     alarm_indoor_sensor: "Alarm czujnika pokojowego", transmit: "Nadawanie czujnika pokojowego (wyłącznik)",
+    power: "Pobór mocy (W / kW)", power_max: "Skala mocy (kW)", mode: "Tryb pracy",
   },
   en: {
     title: "Title", language: "Language", layout: "Drawing layout", entities: "Entities", device: "ESPHome device (fills in the entities)", ground: "Ground loop", heat_pump: "Heat pump",
@@ -488,7 +528,8 @@ const EDITOR_LABELS = {
     room_temperature: "Room temperature", setpoint: "Room setpoint (−/+ buttons)",
     indoor_target: "Active target (r03)", fallback_setpoint: "Fallback setpoint (r32)",
     room_factor: "Room factor", alarm_indoor_sensor: "Room sensor alarm",
-    transmit: "Room sensor transmission (switch)",
+    transmit: "Room sensor transmission (switch)", power: "Power (W / kW)", power_max: "Power scale (kW)",
+    mode: "Operating mode",
   },
 };
 
@@ -517,9 +558,11 @@ const FW_TO_CARD = {
   room_temperature: ["room_temperature", 2],     // ... loses to what thermia_room sends
   setpoint: ["setpoint", 2],
   transmit: ["transmit", 2],
+  setting_main_mode: ["mode", 1],
 };
 const SENSORS = ["sensor", "number", "input_number"];
 const BINARIES = ["binary_sensor", "switch", "input_boolean"];
+const SELECTS = ["select", "input_select"];
 const PUMP_DZ = /(pomp|pump).*(dz|brine|zrodl|ground)|(dz|brine|ground).*(pomp|pump)/;
 const PUMP_CO = /(pomp|pump).*(obieg|\bco\b|heating|circulation|supply)|(obieg|\bco\b|heating|circulation|supply).*(pomp|pump)/;
 const SPEED = /\bmoc\b|speed|predk|pwm/;
@@ -556,6 +599,10 @@ const KEYWORDS = [
   ["room_temperature", ["number", "input_number", "sensor"], /emul|(pok|room|wewn|indoor).*temp/,
     /zadan|setpoint|target|awaryj|fallback|waga|factor/,
     (n, st, eid) => (eid.startsWith("number.") ? 2 : 1)],
+  ["mode", SELECTS, /tryb|mode/, /smart|grid|\bsg\b|evu|map/],
+  // usually from a separate meter; only with a power unit (the pump speeds, "Pompa DŹ moc", are in %)
+  ["power", SENSORS, /\bmoc\b|power|pobor/, /speed|predk|max|limit|factor/,
+    (n, st) => (st && (st.attributes.device_class === "power" || /^k?W$/.test(st.attributes.unit_of_measurement)) ? 1 : 0)],
 ];
 
 function norm(s) {
@@ -627,7 +674,7 @@ function detectEntities(hass, deviceId) {
 
 // ---------- visual editor ----------
 function entitySelector(key, include) {
-  const domain = BINARY_KEYS.includes(key) ? BINARIES
+  const domain = BINARY_KEYS.includes(key) ? BINARIES : key === "mode" ? [...SELECTS, "sensor"]
     : key === "setpoint" ? ["number", "input_number"] : SENSORS;
   return { entity: include && include.length ? { domain, include_entities: include } : { domain } };
 }
@@ -659,6 +706,7 @@ function editorSchema(lang, deviceEntities) {
             },
           },
         },
+        { name: "power_max", selector: { number: { min: 0.5, max: 30, step: 0.5, mode: "box", unit_of_measurement: "kW" } } },
       ],
     },
     { name: "device", selector: { device: { filter: { integration: "esphome" } } } },
@@ -712,6 +760,8 @@ const CLICK_GROUPS = {
   room_factor: ["i18n:room_factor", "val-room-factor"],
   alarm_indoor_sensor: ["st-room-alarm"],
   transmit: ["ic-transmit"],
+  power: ["lbl-power", "power-track", "val-power"],
+  mode: ["mode"],
 };
 // Without a binary sensor, the pumps fall back to their speed entity.
 const CLICK_FALLBACK = { brine_pump: "brine_pump_speed", supply_pump: "supply_pump_speed", aux_3kw: "aux_6kw" };
@@ -720,6 +770,24 @@ const OFF = "#c4c7cc";
 const CHIP_OFF = "var(--secondary-background-color, #f1f3f4)";  // follows the HA theme (light / dark)
 const STOPS = [[-5, [37, 99, 235]], [5, [6, 182, 212]], [20, [34, 197, 94]], [35, [234, 179, 8]],
   [45, [249, 115, 22]], [55, [220, 38, 38]]];
+
+// Operating mode -> [icon colour, disc colour]. modeOf() recognises the esphome-thermia options (Off, Auto,
+// Heatpump only, Heater only, Hot water only) and similar wording (PL / EN) in an input_select; anything else
+// gets the cog icon and its own text.
+const MODE_STYLE = {
+  off: ["#5f6368", CHIP_OFF], auto: ["#1a73e8", "#e8f0fe"], heatpump: ["#137333", "#e6f4ea"],
+  heater: ["#c5221f", "#fce8e6"], hotwater: ["#b06000", "#fef7e0"], other: ["#5f6368", CHIP_OFF],
+};
+
+function modeOf(state) {
+  const n = norm(state);
+  if (/^(off|wyl)/.test(n)) return "off";
+  if (/auto/.test(n)) return "auto";
+  if (/hot ?water|cwu|dhw|ciepla woda/.test(n)) return "hotwater";
+  if (/heat ?pump|pompa|compressor|sprez/.test(n)) return "heatpump";
+  if (/heater|grzal|electric|elektr|aux/.test(n)) return "heater";
+  return "other";
+}
 
 // Same scale as src/schematic.py: -5 °C blue ... 55 °C red.
 function tcol(t) {
@@ -751,6 +819,7 @@ const STYLE = `
   svg .panel { fill: var(--secondary-background-color, #f8f9fa); }
   svg .lbl { fill: var(--secondary-text-color, #5f6368); }
   svg .val, svg .title { fill: var(--primary-text-color, #202124); }
+  svg #power-track { fill: var(--divider-color, #dadce0); }
   svg .click { cursor: pointer; }
   svg .hit { fill: transparent; cursor: pointer; }
   svg .hit:hover { fill: var(--primary-color, #03a9f4); fill-opacity: 0.08; }
@@ -784,6 +853,8 @@ class ThermiaHeatpumpCard extends HTMLElement {
     if (config.language && !I18N[config.language]) throw new Error("language: must be pl or en");
     if (config.layout && !LAYOUTS.includes(config.layout)) throw new Error("layout: must be auto, landscape or portrait");
     if (config.device !== undefined && typeof config.device !== "string") throw new Error("device: must be a device id");
+    if (config.power_max !== undefined && !(Number(config.power_max) > 0))
+      throw new Error("power_max: must be a number of kW above 0");
     this._config = config;
     this._ents = config.entities;
     this._detectedFor = undefined;
@@ -972,6 +1043,16 @@ class ThermiaHeatpumpCard extends HTMLElement {
     return t;
   }
 
+  // Electric power in kW, whatever the entity's unit (W, kW, MW). Without a unit, values above 50 are taken as W.
+  _kw(key) {
+    const st = this._state(key);
+    const v = st ? parseFloat(st.state) : NaN;
+    const unit = st && st.attributes.unit_of_measurement;
+    if (unit === "kW") return v;
+    if (unit === "MW") return v * 1000;
+    return unit === "W" || v > 50 ? v / 1000 : v;
+  }
+
   // A pump runs if its binary sensor says so; without one, if its speed is above 0.
   _pumpOn(binKey, speedKey) {
     const on = this._on(binKey);
@@ -1043,6 +1124,42 @@ class ThermiaHeatpumpCard extends HTMLElement {
       Number.isFinite(integral) && integral < 0 ? "#c5221f" : undefined);
     this._temp("supply_target", "val-target");
     this._text("val-target-now", Number.isFinite(t1) ? ` (T1 ${this._fmt(t1, 1, " °C")})` : "");
+    // power: bar on a 0..power_max kW scale (the compressor's range); above it the aux heaters run: full and red.
+    // Without a power entity the row is hidden and the panel shortened.
+    const hasPower = !!this._ents.power;
+    for (const id of ["lbl-power", "power-track", "power-bar", "val-power"]) {
+      const el = this._el(id);
+      if (el) el.style.display = hasPower ? "" : "none";
+    }
+    const panel = this._el("target-panel");
+    if (panel) {
+      if (!panel.dataset.hFull) panel.dataset.hFull = panel.getAttribute("height");
+      panel.setAttribute("height", hasPower ? panel.dataset.hFull : panel.dataset.hShort);
+    }
+    const power = this._kw("power");
+    const powerMax = Number(this._config.power_max) || 3;
+    const over = power > powerMax;
+    const track = this._el("power-track");
+    const bar = this._el("power-bar");
+    if (track && bar) {
+      const f = Number.isFinite(power) ? Math.min(Math.max(power / powerMax, 0), 1) : 0;
+      bar.setAttribute("width", (Number(track.getAttribute("width")) * f).toFixed(1));
+      bar.style.fill = over ? "#ea4335" : "#1a73e8";
+    }
+    this._text("val-power", this._fmt(power, 2, " kW"), over ? "#c5221f" : "");
+    // operating mode: icon and text of the current mode; a click opens the entity (where it can be changed)
+    const modeEl = this._el("mode");
+    if (modeEl) modeEl.style.display = this._ents.mode ? "" : "none";
+    const modeSt = this._state("mode");
+    const modeLive = modeSt && modeSt.state !== "unavailable" && modeSt.state !== "unknown";
+    const mode = modeLive ? modeOf(modeSt.state) : "other";
+    for (const k of Object.keys(MODE_STYLE)) {
+      const ic = this._el(`ic-mode-${k}`);
+      if (ic) ic.style.display = k === mode ? "inline" : "none";
+    }
+    this._fill("ic-mode", MODE_STYLE[mode][0]);
+    this._fill("ic-mode-bg", MODE_STYLE[mode][1]);
+    this._text("val-mode", !modeLive ? "—" : mode === "other" ? modeSt.state : this._t(`mode_${mode}`));
 
     // heating / DHW side
     const dhw = this._on("hotwater_production") === true;
@@ -1193,7 +1310,7 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
       const kept = Object.fromEntries(Object.entries(cfg.entities).filter(([, v]) => own.has(v)));
       cfg.entities = { ...detectEntities(this._hass, cfg.device), ...kept };
     }
-    for (const k of ["device", "title", "language"]) if (!cfg[k]) delete cfg[k];
+    for (const k of ["device", "title", "language", "power_max"]) if (!cfg[k]) delete cfg[k];
     if (!cfg.layout || cfg.layout === "auto") delete cfg.layout;
     this._config = cfg;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: cfg }, bubbles: true, composed: true }));

@@ -28,6 +28,8 @@ with sync_playwright() as p:
         "pump CO (return)": "c.shadowRoot.getElementById('supply-pump')",
         "transmit icon": "c.shadowRoot.getElementById('ic-transmit')",
         "label 'Aktywna (r03)'": "c.shadowRoot.querySelector('[data-i18n=\"active_target\"]')",
+        "mode icon": "c.shadowRoot.getElementById('ic-mode-bg')",
+        "power bar": "c.shadowRoot.getElementById('power-track')",
     }.items():
         page.evaluate("window.moreInfo = []")
         x, y = center(page, card, loc)

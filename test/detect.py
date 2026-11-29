@@ -34,6 +34,11 @@ ENTS = [
     ("pok_temp_emulowana", "number", "Pok. temp. emulowana", "room_temperature", {"step": 0.1}),
     ("pok_temp_zadana", "number", "Pok. temp. zadana", "setpoint", {"step": 0.5}),
     ("nadawanie_czujnika", "switch", "Nadawanie czujnika", "transmit", {}),
+    ("tryb_pracy", "select", "Tryb pracy", "setting_main_mode",
+     {"options": ["Off", "Auto", "Heatpump only", "Heater only", "Hot water only"]}),
+    ("tryb_smart_grid", "select", "Tryb smart grid", "smart_grid", {"options": ["Normal", "EVU block"]}),  # decoy
+    # power from a CT clamp on the same ESP (not in the card map)
+    ("moc_pompy_ciepla", "sensor", "Moc pompy ciepła", "ext_power", {"unit_of_measurement": "W", "device_class": "power"}),
 ]
 EXPECTED = {
     "outdoor": "temp_zewnetrzna", "heatstop": "temp_stop_grzania_heatstop", "brine_in": "dz_temp_wejscia", "brine_out": "dz_temp_wyjscia",
@@ -45,6 +50,7 @@ EXPECTED = {
     "room_temperature": "pok_temp_emulowana", "setpoint": "pok_temp_zadana", "indoor_target": "temp_zadana_aktywna",
     "fallback_setpoint": "temp_zadana_awaryjna_bez_czujnika", "room_factor": "waga_wplywu_temp_pokojowej_room_factor",
     "alarm_indoor_sensor": "alarm_czujnik_pokojowy", "transmit": "nadawanie_czujnika",
+    "mode": "tryb_pracy", "power": "moc_pompy_ciepla",
 }
 ROOM_KEYS = {"room_temperature", "setpoint", "transmit"}
 
@@ -102,7 +108,8 @@ with sync_playwright() as p:
             "setting_heating_stop_temp": "Heating stop temperature",
             "setting_indoor_temp": "Fallback setpoint", "setting_room_factor": "Room factor",
             "room_temperature": "Room temperature (emulated)", "setpoint": "Room setpoint",
-            "transmit": "Room sensor transmission"}))),
+            "transmit": "Room sensor transmission", "setting_main_mode": "Operating mode",
+            "smart_grid": "Smart grid mode", "ext_power": "Heat pump power"}))),
     }
     # card with only `device:` renders values from the detected entities
     out["device_only_card"] = page.evaluate("""h => {

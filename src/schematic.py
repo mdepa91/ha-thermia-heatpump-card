@@ -1,6 +1,6 @@
 # Generates the drawings used by the card, with example values (winter day) so they can also be viewed on their own:
 #   heatpump.svg           landscape (1030 x 600), for wide cards
-#   heatpump-portrait.svg  portrait (420 x 1075), for narrow cards (phones): heating on top, heat pump in the
+#   heatpump-portrait.svg  portrait (420 x 1105), for narrow cards (phones): heating on top, heat pump in the
 #                          middle, ground loop at the bottom
 # Both carry the same ids: every dynamic element has an id (pipe-*, ref-*, val-*, st-*, btn-*) that card.js updates;
 # every static label has data-i18n="<key>" so the card can translate it (see I18N in card.js).
@@ -11,7 +11,7 @@ import sys
 V = dict(  # example values (winter day)
     outdoor=-3.0, heatstop=17, brine_in=2.1, brine_out=-1.4, brine_pwm=65,
     t1=38.2, t2=33.5, target=39.0, t3=48.0, hot_gas=72.0, integral=-120,
-    current=6.2, supply_pwm=40, compressor=True, aux3=False, aux6=False,
+    current=6.2, power=1.85, power_max=3, mode="Auto", supply_pwm=40, compressor=True, aux3=False, aux6=False,
     valve="CO", room=21.3, sp_sensor=21.5, sp_active=21.5, sp_fallback=20.0, room_factor=3,
 )
 
@@ -61,6 +61,17 @@ MDI_THERMOSTAT = ("M16.95,16.95L14.83,14.83C15.55,14.1 16,13.1 16,12C16,11.26 15
 
 MDI_ACCESS_POINT = "M4.93,4.93C3.12,6.74 2,9.24 2,12C2,14.76 3.12,17.26 4.93,19.07L6.34,17.66C4.89,16.22 4,14.22 4,12C4,9.79 4.89,7.78 6.34,6.34L4.93,4.93M19.07,4.93L17.66,6.34C19.11,7.78 20,9.79 20,12C20,14.22 19.11,16.22 17.66,17.66L19.07,19.07C20.88,17.26 22,14.76 22,12C22,9.24 20.88,6.74 19.07,4.93M7.76,7.76C6.67,8.85 6,10.35 6,12C6,13.65 6.67,15.15 7.76,16.24L9.17,14.83C8.45,14.11 8,13.11 8,12C8,10.89 8.45,9.89 9.17,9.17L7.76,7.76M16.24,7.76L14.83,9.17C15.55,9.89 16,10.89 16,12C16,13.11 15.55,14.11 14.83,14.83L16.24,16.24C17.33,15.15 18,13.65 18,12C18,10.35 17.33,8.85 16.24,7.76M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10Z"
 MDI_ACCESS_POINT_OFF = "M20.84 22.73L12.1 14C12.06 14 12.03 14 12 14C10.9 14 10 13.11 10 12C10 11.97 10 11.94 10 11.9L8.4 10.29C8.15 10.81 8 11.38 8 12C8 13.11 8.45 14.11 9.17 14.83L7.76 16.24C6.67 15.15 6 13.65 6 12C6 10.83 6.34 9.74 6.93 8.82L5.5 7.37C4.55 8.67 4 10.27 4 12C4 14.22 4.89 16.22 6.34 17.66L4.93 19.07C3.12 17.26 2 14.76 2 12C2 9.72 2.77 7.63 4.06 5.95L1.11 3L2.39 1.73L22.11 21.46L20.84 22.73M15.93 12.73L17.53 14.33C17.83 13.61 18 12.83 18 12C18 10.35 17.33 8.85 16.24 7.76L14.83 9.17C15.55 9.89 16 10.89 16 12C16 12.25 15.97 12.5 15.93 12.73M19.03 15.83L20.5 17.28C21.44 15.75 22 13.94 22 12C22 9.24 20.88 6.74 19.07 4.93L17.66 6.34C19.11 7.78 20 9.79 20 12C20 13.39 19.65 14.7 19.03 15.83Z"
+
+# Operating mode (esphome-thermia setting_main_mode): one icon per mode (MDI power-standby, thermostat-auto, heat-pump,
+# heating-coil, water-boiler, cog for anything else); card.js shows the current one.
+MDI_MODES = dict(
+    off="M13,3H11V13H13V3M17.83,5.17L16.41,6.59C18.05,7.91 19,9.9 19,12A7,7 0 0,1 12,19C8.14,19 5,15.88 5,12C5,9.91 5.95,7.91 7.58,6.58L6.17,5.17C2.38,8.39 1.92,14.07 5.14,17.86C8.36,21.64 14.04,22.1 17.83,18.88C19.85,17.17 21,14.65 21,12C21,9.37 19.84,6.87 17.83,5.17Z",
+    auto="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22C12.4 22 12.7 22 13.1 21.9L15.4 15.3L14.8 14.7C15.5 14 16 13 16 11.9C16 11.2 15.8 10.5 15.4 9.9L17.6 7.7C18.5 9 19 10.4 19 12H20C20.3 12 20.6 12.1 20.8 12.2C20.8 12.2 20.9 12.2 20.9 12.3C21.3 12.5 21.7 12.9 21.9 13.4C22 12.9 22 12.5 22 12C22 6.5 17.5 2 12 2M14 8.6C13.4 8.2 12.7 8 12 8C9.8 8 8 9.8 8 12C8 13.1 8.4 14.1 9.2 14.8L7.1 16.9C5.8 15.7 5 13.9 5 12C5 8.1 8.1 5 12 5C13.6 5 15 5.5 16.2 6.4L14 8.6M20 14H18L14.8 23H16.7L17.4 21H20.6L21.3 23H23.2L20 14M17.8 19.7L19 16L20.2 19.7H17.8Z",
+    heatpump="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M12.75 7.08C13.57 7.2 14.32 7.5 14.95 8L12.75 10.19V7.08M11.25 7.08V10.19L9.05 8C9.68 7.5 10.43 7.2 11.25 7.08M8 9.05L10.19 11.25H7.08C7.2 10.43 7.5 9.68 8 9.05M7.08 12.75H10.19L8 14.95C7.5 14.32 7.2 13.57 7.08 12.75M11.25 16.92C10.43 16.8 9.68 16.5 9.05 16L11.25 13.81V16.92M12 13C11.45 13 11 12.55 11 12S11.45 11 12 11 13 11.45 13 12 12.55 13 12 13M12.75 16.92V13.81L14.95 16C14.32 16.5 13.57 16.8 12.75 16.92M16 14.95L13.81 12.75H16.92C16.8 13.57 16.5 14.32 16 14.95M13.81 11.25L16 9.05C16.5 9.69 16.8 10.44 16.92 11.25H13.81Z",
+    heater="M19 17C20.21 17 22 16.2 22 14S20.21 11 19 11H17V9H19C21.2 9 22 7.21 22 6C22 3.8 20.21 3 19 3H17V2H16V3H8V2H7V3H2V5H7V7H5C3.79 7 2 7.8 2 10S3.79 13 5 13H7V15H5C3.79 15 2 15.8 2 18S3.79 21 5 21H7V22H8V21H16V22H17V21H22V19H17V17H19M19 13C19.45 13 20 13.19 20 14S19.45 15 19 15H17V13H19M16 11H8V9H16V11M19 5C19.45 5 20 5.2 20 6C20 6.45 19.81 7 19 7H17V5H19M8 5H16V7H8V5M5 11C4.55 11 4 10.81 4 10S4.55 9 5 9H7V11H5M8 13H16V15H8V13M5 19C4.55 19 4 18.81 4 18S4.55 17 5 17H7V19H5M16 19H8V17H16V19Z",
+    hotwater="M8 2C6.89 2 6 2.89 6 4V16C6 17.11 6.89 18 8 18H9V20H6V22H9C10.11 22 11 21.11 11 20V18H13V20C13 21.11 13.89 22 15 22H18V20H15V18H16C17.11 18 18 17.11 18 16V4C18 2.89 17.11 2 16 2H8M12 4.97A2 2 0 0 1 14 6.97A2 2 0 0 1 12 8.97A2 2 0 0 1 10 6.97A2 2 0 0 1 12 4.97M10 14.5H14V16H10V14.5Z",
+    other="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z",
+)
 
 
 def chevron(x, y, ang, color="#ffffff"):
@@ -183,11 +194,13 @@ def hot_gas_value(x, y):
 
 
 def target_panel(x, y, w, x_lbl, x_val, t1_own_line=False):
-    """Integral, supply target (with the current T1 it is compared with) and compressor current."""
+    """Integral, supply target (with the current T1 it is compared with), compressor current and electric power.
+    The power row is the last one: card.js hides it and shortens the panel to data-h-short without a power entity."""
     step = 24 if not t1_own_line else 22
     t1_gap = 18 if t1_own_line else 0
-    h = 3 * step + t1_gap + 16
-    A(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#f8f9fa" stroke="#dadce0"/>')
+    h = 4 * step + t1_gap + 16
+    A(f'<rect id="target-panel" x="{x}" y="{y}" width="{w}" height="{h}" data-h-short="{h - step}" rx="8" '
+      'fill="#f8f9fa" stroke="#dadce0"/>')
     y0 = y + 24 if not t1_own_line else y + 20
     A(f'<text x="{x_lbl}" y="{y0}" class="lbl">Integral</text>')
     A(f'<text id="val-integral" x="{x_val}" y="{y0}" text-anchor="end" class="val">{V["integral"]} °C·min</text>')
@@ -201,7 +214,31 @@ def target_panel(x, y, w, x_lbl, x_val, t1_own_line=False):
     yc = yt + t1_gap + step
     A(f'<text x="{x_lbl}" y="{yc}" class="lbl">Prąd</text>')
     A(f'<text id="val-current" x="{x_val}" y="{yc}" text-anchor="end" class="val">{V["current"]:.1f} A</text>')
+    # power: bar on a 0..power_max scale (the compressor's range; above it the aux heaters run), value on the right
+    yp = yc + step
+    A(f'<text id="lbl-power" x="{x_lbl}" y="{yp}" class="lbl">Pobór mocy</text>')
+    bx, bw = x_lbl + 70, x_val - 64 - (x_lbl + 70)
+    frac = min(V["power"] / V["power_max"], 1)
+    A(f'<rect id="power-track" x="{bx}" y="{yp - 9}" width="{bw}" height="8" rx="4" fill="#dadce0"/>')
+    A(f'<rect id="power-bar" x="{bx}" y="{yp - 9}" width="{bw * frac:.1f}" height="8" rx="4" fill="#1a73e8"/>')
+    A(f'<text id="val-power" x="{x_val}" y="{yp}" text-anchor="end" class="val">{V["power"]:.2f} kW</text>')
     return y + h
+
+
+def mode_icon(cx, cy, r, fs=13):
+    """Operating mode: a coloured disc with the icon of every mode (card.js shows the current one).
+    The 'Tryb pracy' label and the mode (font size fs) go under the disc."""
+    A('<g id="mode">')
+    A(f'<circle id="ic-mode-bg" cx="{cx}" cy="{cy}" r="{r}" fill="#e8f0fe"/>')
+    s = r * 1.2 / 24
+    A(f'<g id="ic-mode" transform="translate({cx - 12 * s:g},{cy - 12 * s:g}) scale({s:g})" fill="#1a73e8">')
+    for k, d in MDI_MODES.items():
+        A(f'<path id="ic-mode-{k}" d="{d}"{"" if k == "auto" else " display=\"none\""}/>')
+    A('</g>')
+    A(f'<text x="{cx}" y="{cy + r + 18}" text-anchor="middle" class="lbl" font-size="11">Tryb pracy</text>')
+    A(f'<text id="val-mode" x="{cx}" y="{cy + r + 22 + fs}" text-anchor="middle" class="val" font-size="{fs}">'
+      f'{V["mode"]}</text>')
+    A('</g>')
 
 
 def heater(transform, kw_x, kw_y, anchor="middle"):
@@ -325,7 +362,7 @@ def landscape():
     D = 40                       # the heat pump frame is this much narrower than the original drawing
     header(W, H)
     # heat pump frame first: every pipe is drawn over it and reaches the heat exchangers
-    A('<rect x="300" y="110" width="300" height="384" rx="12" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>')
+    A('<rect x="300" y="110" width="300" height="408" rx="12" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>')
 
     # ---------- outdoor sensor ----------
     outdoor()
@@ -372,7 +409,9 @@ def landscape():
     # compressor status right under the compressor, hot gas over the discharge pipe
     compressor_chip(cx, 182)
     hot_gas_value(512, 140)
-    # bottom panel: integral, supply target, current
+    # operating mode in the middle of the refrigerant circuit
+    mode_icon(cx, 240, 20)
+    # bottom panel: integral, supply target, current, power
     target_panel(316, 392, 268, 330, 570)
 
     # everything right of the heat pump keeps its coordinates and moves left as a whole
@@ -423,13 +462,13 @@ def landscape():
 # ======================================================================================================================
 def portrait():
     """Narrow layout: outdoor + legend, room sensor | floor coil + hot water tank, heat pump, ground loop."""
-    W, H = 420, 1075
+    W, H = 420, 1105
     header(W, H, floor_up=True)
     SUP, RET = 180, 260          # supply / return pipes at the condenser (and brine in / out at the evaporator)
     OY = 460                     # top of the heat pump frame
     VY = 305                     # 3-way valve
     DOWN = 412                   # common return down the right edge
-    A(f'<rect x="20" y="{OY}" width="380" height="360" rx="12" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>')
+    A(f'<rect x="20" y="{OY}" width="380" height="390" rx="12" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>')
 
     # ---------- top: outdoor, legend ----------
     outdoor()
@@ -437,6 +476,8 @@ def portrait():
 
     # ---------- room sensor (left column) ----------
     room("translate(-1007,-155)")
+    # operating mode under it
+    mode_icon(70, 378, 16, fs=12)
 
     # ---------- heating side ----------
     # floor coil above the valve, fed from the bottom left, leaves at the top right
@@ -481,7 +522,7 @@ def portrait():
     # condenser on top (heating water leaves upwards), evaporator at the bottom (brine comes from below),
     # compressor on the right, expansion valve on the left
     L, R = 70, 370
-    yc, ye, ym = OY + 65, OY + 315, OY + 190
+    yc, ye, ym = OY + 65, OY + 345, OY + 200
     A(f'<text x="34" y="{OY + 24}" class="title">Pompa ciepła</text>')
     A(f'<path id="ref-suction" class="ref" stroke="{tcol(V["brine_out"] - 4)}" d="M290,{ye} H{R} V{ym + 24}"/>')
     A(f'<path id="ref-discharge" class="ref" stroke="{tcol(V["hot_gas"])}" d="M{R},{ym - 24} V{yc} H290"/>')
@@ -510,7 +551,7 @@ def portrait():
     target_panel(84, ym - 26, 250, 96, 322, t1_own_line=True)
 
     # ---------- ground loop (bottom) ----------
-    gy = OY + 360                # bottom of the heat pump frame
+    gy = OY + 390                # bottom of the heat pump frame
     soil = gy + 120
     A(f'<rect x="10" y="{soil}" width="400" height="{H - soil - 10}" rx="6" fill="url(#soil)"/>')
     A(f'<rect x="10" y="{soil - 6}" width="400" height="8" fill="#34a853"/>')
@@ -538,6 +579,7 @@ I18N_KEYS = {
     "Zasilanie zadana": "supply_target", "Pompa CO": "supply_pump", "zawór 3D": "valve",
     "CO": "heating", "CWU": "hot_water", "zadana": "setpoint", "Aktywna (r03)": "active_target",
     "Awaryjna (r32)": "fallback_target", "Waga temp. pok.": "room_factor", "Kolor = temperatura": "legend",
+    "Pobór mocy": "power", "Tryb pracy": "mode",
     "nieaktywna gałąź": "inactive",
 }
 
