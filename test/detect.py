@@ -127,5 +127,16 @@ with sync_playwright() as p:
       ed._changed({type: 'custom:thermia-heatpump-card', device: 'dev1', entities: {outdoor: 'sensor.other_outdoor'}});
       return {device: cfg.device, n: Object.keys(cfg.entities).length, outdoor: cfg.entities.outdoor};
     }""", build_hass(True))
+    # editor opened on a card saved by an older version (device set, no mode/power): fills them in, once
+    out["editor_fills_missing"] = page.evaluate("""async h => {
+      const ed = document.createElement('thermia-heatpump-card-editor');
+      const events = []; ed.addEventListener('config-changed', e => events.push(e.detail.config));
+      ed.setConfig({type: 'custom:thermia-heatpump-card', device: 'dev1',
+                    entities: {outdoor: 'sensor.x', power: 'sensor.meter_power'}});
+      ed.hass = h; await new Promise(r => setTimeout(r, 50)); ed.hass = h; await new Promise(r => setTimeout(r, 50));
+      const cfg = events[0] || {entities: {}};
+      return {events: events.length, mode: cfg.entities.mode, outdoor_kept: cfg.entities.outdoor,
+              power_kept: cfg.entities.power};
+    }""", build_hass(True))
     out["errors"] = errors
     print(json.dumps(out, ensure_ascii=False, indent=1))

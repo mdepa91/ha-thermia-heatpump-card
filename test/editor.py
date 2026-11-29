@@ -20,7 +20,11 @@ with sync_playwright() as p:
               top: schema.map(s => s.name || s.type), groups: ents.schema.map(g => g.title),
               n_keys: fields.length, unique: new Set(fields.map(f => f.name)).size,
               device_selector: schema.find(s => s.name === 'device').selector,
-              filtered_to_device: fields.every(f => (f.selector.entity.include_entities || []).length === 2),
+              filtered_to_device: fields.filter(f => f.name !== 'power')
+                .every(f => (f.selector.entity.include_entities || []).length === 2),
+              power_unfiltered: !fields.find(f => f.name === 'power').selector.entity.include_entities,
+              set_entity_kept_in_list: E.schema('pl', ['sensor.a'], {outdoor: 'sensor.weather'}).find(s => s.name === 'entities')
+                .schema[0].schema.find(f => f.name === 'outdoor').selector.entity.include_entities,
               unfiltered_without_device: E.schema('en', []).find(s => s.name === 'entities').schema[0].schema[0].selector,
               noEntities, badKey, grid: new C().getGridOptions()};
     }""")

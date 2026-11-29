@@ -37,7 +37,9 @@ the colours follow the temperatures live.*
 - **Follows the HA theme** (light / dark) for backgrounds, frames and text.
 - **Picks the entities for you:** choose the ESPHome device and the card fills in the entities. It uses the card
   map published by esphome-thermia / esphome-thermia-room, and falls back to keywords in the entity names (PL / EN).
-- **Visual editor:** entity lists grouped like the drawing and limited to the chosen device. The editor also gives
+- **Visual editor:** entity lists grouped like the drawing and limited to the chosen device (except
+  `power`, which usually comes from a separate meter). Opening the editor fills in entities the device has but the
+  card config does not yet (e.g. after an update that added new keys). The editor also gives
   the card the *Layout* tab in Sections views (full width, height).
 
 ## Installation

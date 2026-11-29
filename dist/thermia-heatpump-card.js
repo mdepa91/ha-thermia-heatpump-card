@@ -4,7 +4,7 @@
  * temperature. Source: src/card.js + src/heatpump.svg, built into dist/ by build.py.
  */
 
-const CARD_VERSION = "0.4.0";
+const CARD_VERSION = "0.4.1";
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" viewBox="0 0 990 600" font-family="Helvetica, Arial, sans-serif" font-size="13">
 <defs>
   <style>
@@ -673,13 +673,20 @@ function detectEntities(hass, deviceId) {
 }
 
 // ---------- visual editor ----------
-function entitySelector(key, include) {
+// Usually not on the pump's ESPHome device (a separate energy meter), so their lists are never limited to it.
+const EXTERNAL_KEYS = ["power"];
+
+// The list is limited to the chosen device's entities, plus the one already set: an entity outside the list would
+// show as "unknown entity selected" in HA's picker.
+function entitySelector(key, include, current) {
   const domain = BINARY_KEYS.includes(key) ? BINARIES : key === "mode" ? [...SELECTS, "sensor"]
     : key === "setpoint" ? ["number", "input_number"] : SENSORS;
-  return { entity: include && include.length ? { domain, include_entities: include } : { domain } };
+  if (!include || !include.length || EXTERNAL_KEYS.includes(key)) return { entity: { domain } };
+  const ids = current && !include.includes(current) ? [...include, current] : include;
+  return { entity: { domain, include_entities: ids } };
 }
 
-function editorSchema(lang, deviceEntities) {
+function editorSchema(lang, deviceEntities, entities = {}) {
   const L = EDITOR_LABELS[lang];
   return [
     {
@@ -720,7 +727,7 @@ function editorSchema(lang, deviceEntities) {
         flatten: true,
         name: group,
         title: L[group],
-        schema: keys.map((key) => ({ name: key, selector: entitySelector(key, deviceEntities) })),
+        schema: keys.map((key) => ({ name: key, selector: entitySelector(key, deviceEntities, entities[key]) })),
       })),
     },
   ];
@@ -1270,8 +1277,8 @@ class ThermiaHeatpumpCard extends HTMLElement {
 
 class ThermiaHeatpumpCardEditor extends HTMLElement {
   // Exposed for tests.
-  static schema(lang, deviceEntities) {
-    return editorSchema(lang, deviceEntities);
+  static schema(lang, deviceEntities, entities) {
+    return editorSchema(lang, deviceEntities, entities);
   }
 
   setConfig(config) {
@@ -1294,20 +1301,39 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
       this._form.addEventListener("value-changed", (ev) => this._changed(ev.detail.value));
       this.appendChild(this._form);
     }
+    this._fillMissing();
     const lang = langOf(this._hass);
     this._form.hass = this._hass;
     this._form.computeLabel = (schema) => EDITOR_LABELS[lang][schema.name] || schema.name;
     this._form.data = this._config;
-    this._form.schema = editorSchema(lang, deviceEntityIds(this._hass, this._config.device));
+    this._form.schema = editorSchema(lang, deviceEntityIds(this._hass, this._config.device), this._config.entities);
+  }
+
+  // Entities the device has but the config does not (e.g. keys added in a newer card version, or firmware
+  // entities added later): fill them in once per device, so they show up in the editor and get saved.
+  // The card uses them anyway at runtime (`device:` fills in every missing entity).
+  _fillMissing() {
+    const device = this._config.device;
+    if (!device || this._filledFor === device || !this._hass.entities) return;
+    this._filledFor = device;
+    const detected = detectEntities(this._hass, device);
+    const missing = Object.fromEntries(Object.entries(detected).filter(([k]) => !this._config.entities[k]));
+    if (!Object.keys(missing).length) return;
+    this._config = { ...this._config, entities: { ...this._config.entities, ...missing } };
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true,
+      composed: true }));
   }
 
   _changed(value) {
     const prev = this._config;
     const cfg = { ...value, entities: Object.fromEntries(Object.entries(value.entities || {}).filter(([, v]) => v)) };
-    // A newly picked device: fill the entities from it, keep the user's picks that belong to the same device.
+    // A newly picked device: fill the entities from it, keep the user's picks that belong to the same device
+    // (and the ones that usually come from elsewhere, like the power meter).
     if (cfg.device && cfg.device !== prev.device) {
       const own = new Set(deviceEntityIds(this._hass, cfg.device));
-      const kept = Object.fromEntries(Object.entries(cfg.entities).filter(([, v]) => own.has(v)));
+      const kept = Object.fromEntries(Object.entries(cfg.entities)
+        .filter(([k, v]) => own.has(v) || EXTERNAL_KEYS.includes(k)));
+      this._filledFor = cfg.device;
       cfg.entities = { ...detectEntities(this._hass, cfg.device), ...kept };
     }
     for (const k of ["device", "title", "language", "power_max"]) if (!cfg[k]) delete cfg[k];
