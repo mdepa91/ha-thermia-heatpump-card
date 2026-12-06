@@ -138,5 +138,32 @@ with sync_playwright() as p:
       return {events: events.length, mode: cfg.entities.mode, outdoor_kept: cfg.entities.outdoor,
               power_kept: cfg.entities.power};
     }""", build_hass(True))
+    # editor: clearing an entity with a device set keeps it as "" (off): not filled in again by the editor or the card
+    out["editor_clear_entity"] = page.evaluate("""async h => {
+      const ed = document.createElement('thermia-heatpump-card-editor');
+      const events = []; ed.addEventListener('config-changed', e => events.push(e.detail.config));
+      ed.setConfig({type: 'custom:thermia-heatpump-card', device: 'dev1',
+                    entities: {outdoor: 'sensor.x', current: 'sensor.y'}});
+      ed.hass = h; await new Promise(r => setTimeout(r, 50));
+      const full = events[events.length - 1];
+      const dropped = {...full.entities}; delete dropped.current;          // ha-form dropping the key
+      ed._changed({...full, entities: dropped});
+      const cfg1 = events[events.length - 1];
+      ed._changed({...cfg1, entities: {...cfg1.entities, hot_gas: undefined}});   // or sending undefined
+      const cfg = events[events.length - 1];
+      const ed2 = document.createElement('thermia-heatpump-card-editor');   // reopened editor
+      const ev2 = []; ed2.addEventListener('config-changed', e => ev2.push(e.detail.config));
+      ed2.setConfig(cfg); ed2.hass = h; await new Promise(r => setTimeout(r, 50));
+      const c = document.createElement('thermia-heatpump-card');
+      c.setConfig(cfg); document.body.appendChild(c); c.hass = h;
+      const ed3 = document.createElement('thermia-heatpump-card-editor');  // without a device: just dropped
+      const ev3 = []; ed3.addEventListener('config-changed', e => ev3.push(e.detail.config));
+      ed3.setConfig({type: 'custom:thermia-heatpump-card', entities: {current: 'sensor.y'}}); ed3.hass = h;
+      ed3._changed({type: 'custom:thermia-heatpump-card', entities: {}});
+      return {current: cfg.entities.current, hot_gas: cfg.entities.hot_gas, outdoor: cfg.entities.outdoor,
+              refilled_on_reopen: ev2.length ? ev2[0].entities.current : 'no event',
+              card_current_row: c.shadowRoot.getElementById('row-current').style.display,
+              no_device_keys: Object.keys(ev3[ev3.length - 1].entities)};
+    }""", build_hass(True))
     out["errors"] = errors
     print(json.dumps(out, ensure_ascii=False, indent=1))

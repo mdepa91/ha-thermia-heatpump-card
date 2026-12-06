@@ -75,7 +75,9 @@ device: 0123456789abcdef0123456789abcdef   # device id (Settings → Devices →
    names (`DŹ wejście` / `Brine in`, `Zasilanie` / `Supply`, …), plus the entity domain and a few attributes.
 
 Entities given explicitly under `entities:` always win over detected ones. If you rename an entity in Home
-Assistant, the map can no longer find it; the keywords usually still do, otherwise set it by hand.
+Assistant, the map can no longer find it; the keywords usually still do, otherwise set it by hand. To leave out
+an entity the device has (its row or value is then hidden), clear it in the editor; it is saved as `""`
+(e.g. `current: ""`), which detection does not fill in again.
 
 ### Explicit entities
 

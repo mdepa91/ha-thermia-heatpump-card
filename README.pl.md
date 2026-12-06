@@ -76,7 +76,9 @@ device: 0123456789abcdef0123456789abcdef   # id urządzenia (Ustawienia → Urz�
    encji (`DŹ wejście` / `Brine in`, `Zasilanie` / `Supply`, …) oraz domena encji i kilka atrybutów.
 
 Encje podane wprost w `entities:` zawsze mają pierwszeństwo przed wykrytymi. Jeśli zmienisz nazwę encji w Home
-Assistancie, mapa już jej nie znajdzie; słowa kluczowe zwykle tak, a jeśli nie, ustaw ją ręcznie.
+Assistancie, mapa już jej nie znajdzie; słowa kluczowe zwykle tak, a jeśli nie, ustaw ją ręcznie. Żeby pominąć
+encję, którą urządzenie ma (jej wiersz lub wartość zostanie wtedy ukryta), wyczyść ją w edytorze; zapisze się jako
+`""` (np. `current: ""`) i wykrywanie nie uzupełni jej ponownie.
 
 ### Encje podane wprost
 

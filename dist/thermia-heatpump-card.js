@@ -4,7 +4,7 @@
  * temperature. Source: src/card.js + src/heatpump.svg, built into dist/ by build.py.
  */
 
-const CARD_VERSION = "0.5.0";
+const CARD_VERSION = "0.5.1";
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" viewBox="0 0 990 600" font-family="Helvetica, Arial, sans-serif" font-size="13">
 <defs>
   <style>
@@ -1368,7 +1368,8 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
     if (!device || this._filledFor === device || !this._hass.entities) return;
     this._filledFor = device;
     const detected = detectEntities(this._hass, device);
-    const missing = Object.fromEntries(Object.entries(detected).filter(([k]) => !this._config.entities[k]));
+    // a key set to "" was cleared on purpose: it stays off
+    const missing = Object.fromEntries(Object.entries(detected).filter(([k]) => !(k in this._config.entities)));
     if (!Object.keys(missing).length) return;
     this._config = { ...this._config, entities: { ...this._config.entities, ...missing } };
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true,
@@ -1377,7 +1378,14 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
 
   _changed(value) {
     const prev = this._config;
-    const cfg = { ...value, entities: Object.fromEntries(Object.entries(value.entities || {}).filter(([, v]) => v)) };
+    // With a device, a cleared entity is kept as "" so that detection does not fill it in again (it stays hidden);
+    // without one, it is simply dropped.
+    // (ha-form may send a cleared picker as "" / undefined or drop the key, so the previous keys count too.)
+    const picked = value.entities || {};
+    const keys = new Set([...Object.keys(prev.entities || {}), ...Object.keys(picked)]);
+    const cfg = { ...value, entities: Object.fromEntries([...keys]
+      .filter((k) => picked[k] || (value.device && k in (prev.entities || {})))
+      .map((k) => [k, picked[k] || ""])) };
     // A newly picked device: fill the entities from it, keep the user's picks that belong to the same device
     // (and the ones that usually come from elsewhere, like the power meter).
     if (cfg.device && cfg.device !== prev.device) {
