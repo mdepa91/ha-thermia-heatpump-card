@@ -4,12 +4,12 @@
  * temperature. Source: src/card.js + src/heatpump.svg, built into dist/ by build.py.
  */
 
-const CARD_VERSION = "0.4.1";
+const CARD_VERSION = "0.5.0";
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" viewBox="0 0 990 600" font-family="Helvetica, Arial, sans-serif" font-size="13">
 <defs>
   <style>
     .pipe{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-    .ref{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+    .ref{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
     .lbl{fill:#5f6368;font-size:12px}
     .val{fill:#202124;font-size:14px;font-weight:bold}
     .title{fill:#202124;font-size:14px;font-weight:bold}
@@ -18,6 +18,15 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" vi
     .spin{transform-box:fill-box;transform-origin:center;animation:th-spin 2s steps(60) infinite}
     .impeller.spin{animation:th-spin 1.6s steps(48) infinite}
     @keyframes th-spin{to{transform:rotate(360deg)}}
+    .flow{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;display:none}
+    .flow.run{display:inline}
+    .flow.liquid{stroke-opacity:.55;stroke-width:3;stroke-dasharray:10 14;animation:th-flow24 1.4s linear infinite}
+    .flow.liquid.thin{stroke-width:2}
+    .core{fill:none;stroke:#fff;stroke-width:5;pointer-events:none}
+    .flow.gas{stroke-width:4;stroke-dasharray:0 9;animation:th-flow9 .4s linear infinite}
+    .flow.rev{animation-direction:reverse}
+    @keyframes th-flow24{to{stroke-dashoffset:-24}}
+    @keyframes th-flow9{to{stroke-dashoffset:-9}}
   </style>
   <pattern id="soil" width="16" height="16" patternUnits="userSpaceOnUse">
     <rect width="16" height="16" fill="#a47551"/><circle cx="4" cy="5" r="1.4" fill="#8a5f3e"/>
@@ -40,10 +49,10 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" vi
 <rect x="10" y="420" width="230" height="170" rx="6" fill="url(#soil)"/>
 <rect x="10" y="414" width="230" height="8" fill="#34a853"/>
 <text x="140" y="448" class="title" style="fill:#ffffff" data-i18n="ground">Dolne źródło</text>
-<path id="pipe-borehole-up" class="pipe" stroke="#0f9edb" d="M110,560 Q90,580 70,560 V420"/>
-<path id="pipe-borehole-down" class="pipe" stroke="#1a81e3" d="M110,420 V560"/>
-<path id="pipe-brine-in" class="pipe" stroke="#0f9edb" d="M70,420 V200 H325"/>
-<path id="pipe-brine-out" class="pipe" stroke="#1a81e3" d="M325,280 H110 V420"/>
+<path id="pipe-borehole-up" class="pipe" stroke="#0f9edb" d="M110,560 Q90,580 70,560 V420"/><path id="flow-pipe-borehole-up" class="flow liquid run" d="M110,560 Q90,580 70,560 V420"/>
+<path id="pipe-borehole-down" class="pipe" stroke="#1a81e3" d="M110,420 V560"/><path id="flow-pipe-borehole-down" class="flow liquid run" d="M110,420 V560"/>
+<path id="pipe-brine-in" class="pipe" stroke="#0f9edb" d="M70,420 V200 H325"/><path id="flow-pipe-brine-in" class="flow liquid run" d="M70,420 V200 H325"/>
+<path id="pipe-brine-out" class="pipe" stroke="#1a81e3" d="M325,280 H110 V420"/><path id="flow-pipe-brine-out" class="flow liquid run" d="M325,280 H110 V420"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(70,500) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(110,500) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(70,320) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -58,10 +67,10 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" vi
 <text x="128" y="310" class="lbl" data-i18n="brine_out">DŹ wyjście</text>
 <text id="val-brine-out" x="128" y="326" class="val" style="fill:#1a81e3">-1.4 °C</text>
 <text x="314" y="134" class="title" data-i18n="heat_pump">Pompa ciepła</text>
-<path id="ref-suction" class="ref" stroke="#2563eb" d="M350,170 V150 H426"/>
-<path id="ref-discharge" class="ref" stroke="#dc2626" d="M474,150 H550 V170"/>
-<path id="ref-liquid" class="ref" stroke="#d6b511" d="M550,310 V350 H466"/>
-<path id="ref-expanded" class="ref" stroke="#2563eb" d="M434,350 H350 V310"/>
+<path id="ref-suction" class="ref" stroke="#2563eb" d="M350,170 V150 H426"/><path id="core-ref-suction" class="core" d="M350,170 V150 H426"/><path id="flow-ref-suction" class="flow gas run" d="M350,170 V150 H426" style="stroke:#2563eb"/>
+<path id="ref-discharge" class="ref" stroke="#dc2626" d="M474,150 H550 V170"/><path id="core-ref-discharge" class="core" d="M474,150 H550 V170"/><path id="flow-ref-discharge" class="flow gas run" d="M474,150 H550 V170" style="stroke:#dc2626"/>
+<path id="ref-liquid" class="ref" stroke="#d6b511" d="M550,310 V350 H466"/><path id="core-ref-liquid" class="core" d="M550,310 V350 H466"/><path id="flow-ref-liquid" class="flow gas run" d="M550,310 V350 H466" style="stroke:#d6b511"/>
+<path id="ref-expanded" class="ref" stroke="#2563eb" d="M434,350 H350 V310"/><path id="core-ref-expanded" class="core" d="M434,350 H350 V310"/><path id="flow-ref-expanded" class="flow gas run" d="M434,350 H350 V310" style="stroke:#2563eb"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(390,150) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(512,150) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(550,330) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -69,10 +78,10 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" vi
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(390,350) rotate(180)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(350,330) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <rect id="evaporator" x="325" y="170" width="50" height="140" rx="10" fill="#0f9edb" fill-opacity="0.25" stroke="#5f6368" stroke-width="1.5"/>
-<path id="coil-evaporator" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325" fill="none" stroke="#0f9edb" stroke-width="4" stroke-linejoin="round"/>
+<path id="coil-evaporator" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325" fill="none" stroke="#0f9edb" stroke-width="4" stroke-linejoin="round"/><path id="flow-coil-evaporator" class="flow liquid thin run" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325"/>
 <g transform="translate(-40,0)">
 <rect id="condenser" x="565" y="170" width="50" height="140" rx="10" fill="#ef9f0c" fill-opacity="0.25" stroke="#5f6368" stroke-width="1.5"/>
-<path id="coil-condenser" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615" fill="none" stroke="#ef9f0c" stroke-width="4" stroke-linejoin="round"/>
+<path id="coil-condenser" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615" fill="none" stroke="#ef9f0c" stroke-width="4" stroke-linejoin="round"/><path id="flow-coil-condenser" class="flow liquid thin rev run" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615"/>
 </g>
 <text x="350" y="374" text-anchor="middle" class="lbl" font-size="10" data-i18n="evaporator">parownik</text>
 <text x="550" y="374" text-anchor="middle" class="lbl" font-size="10" data-i18n="condenser">skraplacz</text>
@@ -95,24 +104,28 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" vi
 <text x="450" y="278" text-anchor="middle" class="lbl" font-size="11" data-i18n="mode">Tryb pracy</text>
 <text id="val-mode" x="450" y="295" text-anchor="middle" class="val" font-size="13">Auto</text>
 </g>
-<rect id="target-panel" x="316" y="392" width="268" height="112" data-h-short="88" rx="8" class="panel" fill="#f8f9fa" stroke="#dadce0"/>
+<rect id="target-panel" x="316" y="392" width="268" height="112" data-step="24" rx="8" class="panel" fill="#f8f9fa" stroke="#dadce0"/>
 <text x="330" y="416" class="lbl" data-i18n="integral">Integral</text>
 <text id="val-integral" x="570" y="416" text-anchor="end" class="val">-120 °C·min</text>
 <text x="330" y="440" class="lbl" data-i18n="supply_target">Zasilanie zadana</text>
 <text x="570" y="440" text-anchor="end"><tspan id="val-target" class="val" fill="#f0990e">39.0 °C</tspan><tspan id="val-target-now" class="lbl"> (T1 38.2 °C)</tspan></text>
+<g id="row-current">
 <text x="330" y="464" class="lbl" data-i18n="current">Prąd</text>
 <text id="val-current" x="570" y="464" text-anchor="end" class="val">6.2 A</text>
+</g>
+<g id="row-power">
 <text id="lbl-power" x="330" y="488" class="lbl" data-i18n="power">Pobór mocy</text>
 <rect id="power-track" x="400" y="479" width="106" height="8" rx="4" fill="#dadce0"/>
 <rect id="power-bar" x="400" y="479" width="65.4" height="8" rx="4" fill="#1a73e8"/>
 <text id="val-power" x="570" y="488" text-anchor="end" class="val">1.85 kW</text>
+</g>
 <g transform="translate(-40,0)">
-<path id="pipe-supply" class="pipe" stroke="#ef9f0c" d="M615,200 H750"/>
-<path id="pipe-co-supply" class="pipe" stroke="#ef9f0c" d="M776,200 H835 V125 H872"/>
-<path id="pipe-cwu-supply" class="pipe" stroke="#c4c7cc" d="M763,213 V275"/>
-<path id="pipe-co-return" class="pipe" stroke="#d6b511" d="M872,265 H845 V470"/>
-<path id="pipe-cwu-return" class="pipe" stroke="#c4c7cc" d="M763,440 V470"/>
-<path id="pipe-return" class="pipe" stroke="#d6b511" d="M845,470 H660 V280 H615"/>
+<path id="pipe-supply" class="pipe" stroke="#ef9f0c" d="M615,200 H750"/><path id="flow-pipe-supply" class="flow liquid run" d="M615,200 H750"/>
+<path id="pipe-co-supply" class="pipe" stroke="#ef9f0c" d="M776,200 H835 V125 H872"/><path id="flow-pipe-co-supply" class="flow liquid run" d="M776,200 H835 V125 H872"/>
+<path id="pipe-cwu-supply" class="pipe" stroke="#c4c7cc" d="M763,213 V275"/><path id="flow-pipe-cwu-supply" class="flow liquid" d="M763,213 V275"/>
+<path id="pipe-co-return" class="pipe" stroke="#d6b511" d="M872,265 H845 V470"/><path id="flow-pipe-co-return" class="flow liquid run" d="M872,265 H845 V470"/>
+<path id="pipe-cwu-return" class="pipe" stroke="#c4c7cc" d="M763,440 V470"/><path id="flow-pipe-cwu-return" class="flow liquid" d="M763,440 V470"/>
+<path id="pipe-return" class="pipe" stroke="#d6b511" d="M845,470 H660 V280 H615"/><path id="flow-pipe-return" class="flow liquid run" d="M845,470 H660 V280 H615"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(805,200) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(845,400) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(800,470) rotate(180)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -130,7 +143,7 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" vi
 <text x="782" y="142" text-anchor="middle" class="lbl" font-size="11" data-i18n="valve">zawór 3D</text>
 <rect class="box" x="866" y="110" width="104" height="170" rx="8" fill="#ffffff" stroke="#dadce0"/>
 <text x="918" y="102" text-anchor="middle" class="title" data-i18n="heating">CO</text>
-<path id="pipe-floor" fill="none" stroke="url(#grad-floor)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M872,125 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 H872"/>
+<path id="pipe-floor" fill="none" stroke="url(#grad-floor)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M872,125 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 H872"/><path id="flow-pipe-floor" class="flow liquid thin run" d="M872,125 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 H872"/>
 <g id="tank">
 <rect class="box" x="718" y="270" width="90" height="175" rx="32" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
 <rect id="fill-tank" x="721" y="273" width="84" height="169" rx="29" fill="#f05c1b" opacity="0.18"/>
@@ -230,7 +243,7 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
 <defs>
   <style>
     .pipe{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-    .ref{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+    .ref{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
     .lbl{fill:#5f6368;font-size:12px}
     .val{fill:#202124;font-size:14px;font-weight:bold}
     .title{fill:#202124;font-size:14px;font-weight:bold}
@@ -239,6 +252,15 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
     .spin{transform-box:fill-box;transform-origin:center;animation:th-spin 2s steps(60) infinite}
     .impeller.spin{animation:th-spin 1.6s steps(48) infinite}
     @keyframes th-spin{to{transform:rotate(360deg)}}
+    .flow{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;display:none}
+    .flow.run{display:inline}
+    .flow.liquid{stroke-opacity:.55;stroke-width:3;stroke-dasharray:10 14;animation:th-flow24 1.4s linear infinite}
+    .flow.liquid.thin{stroke-width:2}
+    .core{fill:none;stroke:#fff;stroke-width:5;pointer-events:none}
+    .flow.gas{stroke-width:4;stroke-dasharray:0 9;animation:th-flow9 .4s linear infinite}
+    .flow.rev{animation-direction:reverse}
+    @keyframes th-flow24{to{stroke-dashoffset:-24}}
+    @keyframes th-flow9{to{stroke-dashoffset:-9}}
   </style>
   <pattern id="soil" width="16" height="16" patternUnits="userSpaceOnUse">
     <rect width="16" height="16" fill="#a47551"/><circle cx="4" cy="5" r="1.4" fill="#8a5f3e"/>
@@ -355,11 +377,11 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
 </g>
 <rect class="box" x="174" y="105" width="104" height="165" rx="8" fill="#ffffff" stroke="#dadce0"/>
 <text x="226" y="97" text-anchor="middle" class="title" data-i18n="heating">CO</text>
-<path id="pipe-co-supply" class="pipe" stroke="#ef9f0c" d="M180,293 V258"/>
-<path id="pipe-co-return" class="pipe" stroke="#d6b511" d="M284,117 H412 V300"/>
-<path id="pipe-floor" fill="none" stroke="url(#grad-floor)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M180,258 H265 a11.75,11.75 0 0 0 0,-23.50 H193 a11.75,11.75 0 0 1 0,-23.50 H265 a11.75,11.75 0 0 0 0,-23.50 H193 a11.75,11.75 0 0 1 0,-23.50 H265 a11.75,11.75 0 0 0 0,-23.50 H193 a11.75,11.75 0 0 1 0,-23.50 H265 H284"/>
-<path id="pipe-cwu-supply" class="pipe" stroke="#c4c7cc" d="M192,305 H330 V290"/>
-<path id="pipe-cwu-return" class="pipe" stroke="#c4c7cc" d="M355,290 V300 H412"/>
+<path id="pipe-co-supply" class="pipe" stroke="#ef9f0c" d="M180,293 V258"/><path id="flow-pipe-co-supply" class="flow liquid run" d="M180,293 V258"/>
+<path id="pipe-co-return" class="pipe" stroke="#d6b511" d="M284,117 H412 V300"/><path id="flow-pipe-co-return" class="flow liquid run" d="M284,117 H412 V300"/>
+<path id="pipe-floor" fill="none" stroke="url(#grad-floor)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M180,258 H265 a11.75,11.75 0 0 0 0,-23.50 H193 a11.75,11.75 0 0 1 0,-23.50 H265 a11.75,11.75 0 0 0 0,-23.50 H193 a11.75,11.75 0 0 1 0,-23.50 H265 a11.75,11.75 0 0 0 0,-23.50 H193 a11.75,11.75 0 0 1 0,-23.50 H265 H284"/><path id="flow-pipe-floor" class="flow liquid thin run" d="M180,258 H265 a11.75,11.75 0 0 0 0,-23.50 H193 a11.75,11.75 0 0 1 0,-23.50 H265 a11.75,11.75 0 0 0 0,-23.50 H193 a11.75,11.75 0 0 1 0,-23.50 H265 a11.75,11.75 0 0 0 0,-23.50 H193 a11.75,11.75 0 0 1 0,-23.50 H265 H284"/>
+<path id="pipe-cwu-supply" class="pipe" stroke="#c4c7cc" d="M192,305 H330 V290"/><path id="flow-pipe-cwu-supply" class="flow liquid" d="M192,305 H330 V290"/>
+<path id="pipe-cwu-return" class="pipe" stroke="#c4c7cc" d="M355,290 V300 H412"/><path id="flow-pipe-cwu-return" class="flow liquid" d="M355,290 V300 H412"/>
 <g id="tank">
 <rect class="box" x="310" y="140" width="90" height="150" rx="32" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
 <rect id="fill-tank" x="313" y="143" width="84" height="144" rx="29" fill="#f05c1b" opacity="0.18"/>
@@ -368,8 +390,8 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
 <text id="lbl-t3" x="337" y="180" class="lbl">T3</text>
 <text id="val-t3" x="353" y="180" class="val" style="fill:#f05c1b">48 °C</text>
 </g>
-<path id="pipe-return" class="pipe" stroke="#d6b511" d="M412,300 V440 H260 V500"/>
-<path id="pipe-supply" class="pipe" stroke="#ef9f0c" d="M180,500 V317"/>
+<path id="pipe-return" class="pipe" stroke="#d6b511" d="M412,300 V440 H260 V500"/><path id="flow-pipe-return" class="flow liquid run" d="M412,300 V440 H260 V500"/>
+<path id="pipe-supply" class="pipe" stroke="#ef9f0c" d="M180,500 V317"/><path id="flow-pipe-supply" class="flow liquid run" d="M180,500 V317"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(180,470) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(180,272) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(350,117) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -388,10 +410,10 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
 <text id="lbl-t1" x="200" y="404" class="lbl">T1</text><text id="val-t1" x="218" y="404" class="val" style="fill:#ef9f0c">38.2 °C</text>
 <text id="lbl-t2" x="322" y="366" class="lbl">T2</text><text id="val-t2" x="340" y="366" class="val" style="fill:#d6b511">33.5 °C</text>
 <text x="34" y="484" class="title" data-i18n="heat_pump">Pompa ciepła</text>
-<path id="ref-suction" class="ref" stroke="#2563eb" d="M290,805 H370 V684"/>
-<path id="ref-discharge" class="ref" stroke="#dc2626" d="M370,636 V525 H290"/>
-<path id="ref-liquid" class="ref" stroke="#d6b511" d="M150,525 H70 V644"/>
-<path id="ref-expanded" class="ref" stroke="#2563eb" d="M70,676 V805 H150"/>
+<path id="ref-suction" class="ref" stroke="#2563eb" d="M290,805 H370 V684"/><path id="core-ref-suction" class="core" d="M290,805 H370 V684"/><path id="flow-ref-suction" class="flow gas run" d="M290,805 H370 V684" style="stroke:#2563eb"/>
+<path id="ref-discharge" class="ref" stroke="#dc2626" d="M370,636 V525 H290"/><path id="core-ref-discharge" class="core" d="M370,636 V525 H290"/><path id="flow-ref-discharge" class="flow gas run" d="M370,636 V525 H290" style="stroke:#dc2626"/>
+<path id="ref-liquid" class="ref" stroke="#d6b511" d="M150,525 H70 V644"/><path id="core-ref-liquid" class="core" d="M150,525 H70 V644"/><path id="flow-ref-liquid" class="flow gas run" d="M150,525 H70 V644" style="stroke:#d6b511"/>
+<path id="ref-expanded" class="ref" stroke="#2563eb" d="M70,676 V805 H150"/><path id="core-ref-expanded" class="core" d="M70,676 V805 H150"/><path id="flow-ref-expanded" class="flow gas run" d="M70,676 V805 H150" style="stroke:#2563eb"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(330,805) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(370,745) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(370,585) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -402,11 +424,11 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(110,805) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(220,805) rotate(-90) translate(-350,-240)">
 <rect id="evaporator" x="325" y="170" width="50" height="140" rx="10" fill="#0f9edb" fill-opacity="0.25" stroke="#5f6368" stroke-width="1.5"/>
-<path id="coil-evaporator" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325" fill="none" stroke="#0f9edb" stroke-width="4" stroke-linejoin="round"/>
+<path id="coil-evaporator" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325" fill="none" stroke="#0f9edb" stroke-width="4" stroke-linejoin="round"/><path id="flow-coil-evaporator" class="flow liquid thin run" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325"/>
 </g>
 <g transform="translate(220,525) rotate(-90) translate(-590,-240)">
 <rect id="condenser" x="565" y="170" width="50" height="140" rx="10" fill="#ef9f0c" fill-opacity="0.25" stroke="#5f6368" stroke-width="1.5"/>
-<path id="coil-condenser" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615" fill="none" stroke="#ef9f0c" stroke-width="4" stroke-linejoin="round"/>
+<path id="coil-condenser" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615" fill="none" stroke="#ef9f0c" stroke-width="4" stroke-linejoin="round"/><path id="flow-coil-condenser" class="flow liquid thin rev run" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615"/>
 </g>
 <text x="220" y="566" text-anchor="middle" class="lbl" font-size="10" data-i18n="condenser">skraplacz</text>
 <text x="220" y="772" text-anchor="middle" class="lbl" font-size="10" data-i18n="evaporator">parownik</text>
@@ -416,25 +438,29 @@ const SVG_PORTRAIT = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height
 <rect id="st-compressor-bg" x="248" y="606" width="116" height="20" rx="10" fill="#e6f4ea"/>
 <text id="st-compressor" x="306" y="620" text-anchor="middle" class="tag" fill="#137333">SPRĘŻARKA ON</text>
 <text id="val-hot-gas" x="330" y="513" text-anchor="middle" class="val" style="fill:#dc2626">72 °C</text>
-<rect id="target-panel" x="84" y="634" width="250" height="122" data-h-short="100" rx="8" class="panel" fill="#f8f9fa" stroke="#dadce0"/>
+<rect id="target-panel" x="84" y="634" width="250" height="122" data-step="22" rx="8" class="panel" fill="#f8f9fa" stroke="#dadce0"/>
 <text x="96" y="654" class="lbl" data-i18n="integral">Integral</text>
 <text id="val-integral" x="322" y="654" text-anchor="end" class="val">-120 °C·min</text>
 <text x="96" y="676" class="lbl" data-i18n="supply_target">Zasilanie zadana</text>
 <text x="322" y="676" text-anchor="end"><tspan id="val-target" class="val" fill="#f0990e">39.0 °C</tspan></text>
 <text x="322" y="694" text-anchor="end"><tspan id="val-target-now" class="lbl"> (T1 38.2 °C)</tspan></text>
+<g id="row-current">
 <text x="96" y="716" class="lbl" data-i18n="current">Prąd</text>
 <text id="val-current" x="322" y="716" text-anchor="end" class="val">6.2 A</text>
+</g>
+<g id="row-power">
 <text id="lbl-power" x="96" y="738" class="lbl" data-i18n="power">Pobór mocy</text>
 <rect id="power-track" x="166" y="729" width="92" height="8" rx="4" fill="#dadce0"/>
 <rect id="power-bar" x="166" y="729" width="56.7" height="8" rx="4" fill="#1a73e8"/>
 <text id="val-power" x="322" y="738" text-anchor="end" class="val">1.85 kW</text>
+</g>
 <rect x="10" y="970" width="400" height="125" rx="6" fill="url(#soil)"/>
 <rect x="10" y="964" width="400" height="8" fill="#34a853"/>
 <text x="300" y="1004" class="title" style="fill:#ffffff" data-i18n="ground">Dolne źródło</text>
-<path id="pipe-borehole-up" class="pipe" stroke="#0f9edb" d="M260,1055 Q220,1095 180,1055 V970"/>
-<path id="pipe-borehole-down" class="pipe" stroke="#1a81e3" d="M260,970 V1055"/>
-<path id="pipe-brine-in" class="pipe" stroke="#0f9edb" d="M180,970 V830"/>
-<path id="pipe-brine-out" class="pipe" stroke="#1a81e3" d="M260,830 V970"/>
+<path id="pipe-borehole-up" class="pipe" stroke="#0f9edb" d="M260,1055 Q220,1095 180,1055 V970"/><path id="flow-pipe-borehole-up" class="flow liquid run" d="M260,1055 Q220,1095 180,1055 V970"/>
+<path id="pipe-borehole-down" class="pipe" stroke="#1a81e3" d="M260,970 V1055"/><path id="flow-pipe-borehole-down" class="flow liquid run" d="M260,970 V1055"/>
+<path id="pipe-brine-in" class="pipe" stroke="#0f9edb" d="M180,970 V830"/><path id="flow-pipe-brine-in" class="flow liquid run" d="M180,970 V830"/>
+<path id="pipe-brine-out" class="pipe" stroke="#1a81e3" d="M260,830 V970"/><path id="flow-pipe-brine-out" class="flow liquid run" d="M260,830 V970"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(180,1020) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(260,1020) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(180,942) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -514,6 +540,7 @@ const EDITOR_LABELS = {
     fallback_setpoint: "Zadana awaryjna (r32)", room_factor: "Waga temp. pokojowej",
     alarm_indoor_sensor: "Alarm czujnika pokojowego", transmit: "Nadawanie czujnika pokojowego (wyłącznik)",
     power: "Pobór mocy (W / kW)", power_max: "Skala mocy (kW)", mode: "Tryb pracy",
+    animation: "Animacje (przepływ, pompy, sprężarka)",
   },
   en: {
     title: "Title", language: "Language", layout: "Drawing layout", entities: "Entities", device: "ESPHome device (fills in the entities)", ground: "Ground loop", heat_pump: "Heat pump",
@@ -529,7 +556,7 @@ const EDITOR_LABELS = {
     indoor_target: "Active target (r03)", fallback_setpoint: "Fallback setpoint (r32)",
     room_factor: "Room factor", alarm_indoor_sensor: "Room sensor alarm",
     transmit: "Room sensor transmission (switch)", power: "Power (W / kW)", power_max: "Power scale (kW)",
-    mode: "Operating mode",
+    mode: "Operating mode", animation: "Animations (flow, pumps, compressor)",
   },
 };
 
@@ -714,6 +741,7 @@ function editorSchema(lang, deviceEntities, entities = {}) {
           },
         },
         { name: "power_max", selector: { number: { min: 0.5, max: 30, step: 0.5, mode: "box", unit_of_measurement: "kW" } } },
+        { name: "animation", selector: { boolean: {} } },
       ],
     },
     { name: "device", selector: { device: { filter: { integration: "esphome" } } } },
@@ -823,6 +851,7 @@ const STYLE = `
   svg.portrait { max-width: 520px; margin: 0 auto; }
   svg .bg { fill: transparent; }
   svg .box { fill: var(--card-background-color, #fff); }
+  svg .core { stroke: var(--card-background-color, #fff); }
   svg .panel { fill: var(--secondary-background-color, #f8f9fa); }
   svg .lbl { fill: var(--secondary-text-color, #5f6368); }
   svg .val, svg .title { fill: var(--primary-text-color, #202124); }
@@ -831,8 +860,10 @@ const STYLE = `
   svg .hit { fill: transparent; cursor: pointer; }
   svg .hit:hover { fill: var(--primary-color, #03a9f4); fill-opacity: 0.08; }
   svg #btn-sp-down, svg #btn-sp-up { cursor: pointer; }
-  svg.paused .spin { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) { svg .spin { animation: none; } }
+  svg.paused .spin, svg.paused .flow { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { svg .spin, svg .flow { animation: none; } }
+  /* animation: false — nothing moves; the flow patterns stay as a still marking of water / refrigerant */
+  svg.still .spin, svg.still .flow { animation: none; }
   svg #btn-sp-down:active circle, svg #btn-sp-up:active circle { fill: #c6dafc; }
 `;
 
@@ -862,6 +893,8 @@ class ThermiaHeatpumpCard extends HTMLElement {
     if (config.device !== undefined && typeof config.device !== "string") throw new Error("device: must be a device id");
     if (config.power_max !== undefined && !(Number(config.power_max) > 0))
       throw new Error("power_max: must be a number of kW above 0");
+    if (config.animation !== undefined && typeof config.animation !== "boolean")
+      throw new Error("animation: must be true or false");
     this._config = config;
     this._ents = config.entities;
     this._detectedFor = undefined;
@@ -909,6 +942,7 @@ class ThermiaHeatpumpCard extends HTMLElement {
     this._root.innerHTML = `<style>${STYLE}</style><ha-card>${title}${svg}</ha-card>`;
     this._svg = this._root.querySelector("svg");
     this._svg.classList.toggle("portrait", this._layout === "portrait");
+    this._svg.classList.toggle("still", this._config.animation === false);
     this._svg.removeAttribute("width");
     this._svg.removeAttribute("height");
     for (const el of this._svg.querySelectorAll("[data-i18n]")) el.textContent = this._t(el.dataset.i18n);
@@ -1025,9 +1059,19 @@ class ThermiaHeatpumpCard extends HTMLElement {
     if (color !== undefined) el.style.fill = color;
   }
 
-  _stroke(id, color) {
+  // A pipe that is not in use is grey; its flow animation (flow-<id>, see schematic.py) runs otherwise.
+  // The refrigerant's dots take the pipe's colour, the liquids' dashes stay white.
+  _stroke(id, color, flowing = color !== OFF) {
     const el = this._el(id);
     if (el) el.style.stroke = color;
+    this._flow(id, flowing);
+    const flow = id.startsWith("ref-") && this._el(`flow-${id}`);
+    if (flow) flow.style.stroke = color;
+  }
+
+  _flow(id, on) {
+    const el = this._el(`flow-${id}`);
+    if (el) el.classList.toggle("run", !!on);
   }
 
   _fill(id, color) {
@@ -1131,18 +1175,24 @@ class ThermiaHeatpumpCard extends HTMLElement {
       Number.isFinite(integral) && integral < 0 ? "#c5221f" : undefined);
     this._temp("supply_target", "val-target");
     this._text("val-target-now", Number.isFinite(t1) ? ` (T1 ${this._fmt(t1, 1, " °C")})` : "");
-    // power: bar on a 0..power_max kW scale (the compressor's range); above it the aux heaters run: full and red.
-    // Without a power entity the row is hidden and the panel shortened.
+    // The current and power rows are hidden without their entity; the power row moves up into the current's place
+    // and the panel gets shorter.
+    const hasCurrent = !!this._ents.current;
     const hasPower = !!this._ents.power;
-    for (const id of ["lbl-power", "power-track", "power-bar", "val-power"]) {
-      const el = this._el(id);
-      if (el) el.style.display = hasPower ? "" : "none";
-    }
+    const rowCurrent = this._el("row-current");
+    const rowPower = this._el("row-power");
     const panel = this._el("target-panel");
+    const step = panel ? Number(panel.dataset.step) : 0;
+    if (rowCurrent) rowCurrent.style.display = hasCurrent ? "" : "none";
+    if (rowPower) {
+      rowPower.style.display = hasPower ? "" : "none";
+      rowPower.setAttribute("transform", hasCurrent ? "" : `translate(0,${-step})`);
+    }
     if (panel) {
       if (!panel.dataset.hFull) panel.dataset.hFull = panel.getAttribute("height");
-      panel.setAttribute("height", hasPower ? panel.dataset.hFull : panel.dataset.hShort);
+      panel.setAttribute("height", Number(panel.dataset.hFull) - step * (!hasCurrent + !hasPower));
     }
+    // power: bar on a 0..power_max kW scale (the compressor's range); above it the aux heaters run: full and red.
     const power = this._kw("power");
     const powerMax = Number(this._config.power_max) || 3;
     const over = power > powerMax;
@@ -1177,7 +1227,7 @@ class ThermiaHeatpumpCard extends HTMLElement {
     const ret = supplyOn === false ? OFF : tcol(t2);
     this._stroke("pipe-supply", hot);
     this._stroke("pipe-return", ret);
-    this._stroke("coil-condenser", tcol(t1));
+    this._stroke("coil-condenser", tcol(t1), supplyOn !== false && Number.isFinite(t1));
     this._fill("condenser", tcol(t1));
     this._stroke("pipe-co-supply", dhw ? OFF : hot);
     this._stroke("pipe-co-return", dhw ? OFF : ret);
@@ -1188,6 +1238,7 @@ class ThermiaHeatpumpCard extends HTMLElement {
     const gOut = this._el("grad-floor-out");
     if (gIn) gIn.setAttribute("stop-color", dhw ? OFF : hot);
     if (gOut) gOut.setAttribute("stop-color", dhw ? OFF : ret);
+    this._flow("pipe-floor", !dhw && hot !== OFF);
     this._fill("st-valve-co", dhw ? "#ffffff" : hot);
     this._fill("st-valve-cwu", dhw ? hot : "#ffffff");
     // the arrow points where the water goes in the drawing: CO right / CWU down, or CO up / CWU right in portrait
@@ -1305,7 +1356,7 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
     const lang = langOf(this._hass);
     this._form.hass = this._hass;
     this._form.computeLabel = (schema) => EDITOR_LABELS[lang][schema.name] || schema.name;
-    this._form.data = this._config;
+    this._form.data = { ...this._config, animation: this._config.animation !== false };
     this._form.schema = editorSchema(lang, deviceEntityIds(this._hass, this._config.device), this._config.entities);
   }
 
@@ -1338,6 +1389,7 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
     }
     for (const k of ["device", "title", "language", "power_max"]) if (!cfg[k]) delete cfg[k];
     if (!cfg.layout || cfg.layout === "auto") delete cfg.layout;
+    if (cfg.animation !== false) delete cfg.animation;   // on by default
     this._config = cfg;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: cfg }, bubbles: true, composed: true }));
     this._render();

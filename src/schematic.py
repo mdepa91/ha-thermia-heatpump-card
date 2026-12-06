@@ -104,7 +104,7 @@ def header(w, h, floor_up=False):
     A(f'''<defs>
   <style>
     .pipe{{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}}
-    .ref{{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}}
+    .ref{{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}}
     .lbl{{fill:#5f6368;font-size:12px}}
     .val{{fill:#202124;font-size:14px;font-weight:bold}}
     .title{{fill:#202124;font-size:14px;font-weight:bold}}
@@ -113,6 +113,15 @@ def header(w, h, floor_up=False):
     .spin{{transform-box:fill-box;transform-origin:center;animation:th-spin 2s steps(60) infinite}}
     .impeller.spin{{animation:th-spin 1.6s steps(48) infinite}}
     @keyframes th-spin{{to{{transform:rotate(360deg)}}}}
+    .flow{{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;display:none}}
+    .flow.run{{display:inline}}
+    .flow.liquid{{stroke-opacity:.55;stroke-width:3;stroke-dasharray:10 14;animation:th-flow24 1.4s linear infinite}}
+    .flow.liquid.thin{{stroke-width:2}}
+    .core{{fill:none;stroke:#fff;stroke-width:5;pointer-events:none}}
+    .flow.gas{{stroke-width:4;stroke-dasharray:0 9;animation:th-flow9 .4s linear infinite}}
+    .flow.rev{{animation-direction:reverse}}
+    @keyframes th-flow24{{to{{stroke-dashoffset:-24}}}}
+    @keyframes th-flow9{{to{{stroke-dashoffset:-9}}}}
   </style>
   <pattern id="soil" width="16" height="16" patternUnits="userSpaceOnUse">
     <rect width="16" height="16" fill="#a47551"/><circle cx="4" cy="5" r="1.4" fill="#8a5f3e"/>
@@ -195,11 +204,12 @@ def hot_gas_value(x, y):
 
 def target_panel(x, y, w, x_lbl, x_val, t1_own_line=False):
     """Integral, supply target (with the current T1 it is compared with), compressor current and electric power.
-    The power row is the last one: card.js hides it and shortens the panel to data-h-short without a power entity."""
+    card.js hides the current / power rows (row-current, row-power) without their entity: the rows below move up
+    by data-step and the panel gets shorter by data-step per hidden row."""
     step = 24 if not t1_own_line else 22
     t1_gap = 18 if t1_own_line else 0
     h = 4 * step + t1_gap + 16
-    A(f'<rect id="target-panel" x="{x}" y="{y}" width="{w}" height="{h}" data-h-short="{h - step}" rx="8" '
+    A(f'<rect id="target-panel" x="{x}" y="{y}" width="{w}" height="{h}" data-step="{step}" rx="8" '
       'fill="#f8f9fa" stroke="#dadce0"/>')
     y0 = y + 24 if not t1_own_line else y + 20
     A(f'<text x="{x_lbl}" y="{y0}" class="lbl">Integral</text>')
@@ -212,16 +222,20 @@ def target_panel(x, y, w, x_lbl, x_val, t1_own_line=False):
     if t1_own_line:
         A(f'<text x="{x_val}" y="{yt + t1_gap}" text-anchor="end">{now}</text>')
     yc = yt + t1_gap + step
+    A('<g id="row-current">')
     A(f'<text x="{x_lbl}" y="{yc}" class="lbl">Prąd</text>')
     A(f'<text id="val-current" x="{x_val}" y="{yc}" text-anchor="end" class="val">{V["current"]:.1f} A</text>')
+    A('</g>')
     # power: bar on a 0..power_max scale (the compressor's range; above it the aux heaters run), value on the right
     yp = yc + step
+    A('<g id="row-power">')
     A(f'<text id="lbl-power" x="{x_lbl}" y="{yp}" class="lbl">Pobór mocy</text>')
     bx, bw = x_lbl + 70, x_val - 64 - (x_lbl + 70)
     frac = min(V["power"] / V["power_max"], 1)
     A(f'<rect id="power-track" x="{bx}" y="{yp - 9}" width="{bw}" height="8" rx="4" fill="#dadce0"/>')
     A(f'<rect id="power-bar" x="{bx}" y="{yp - 9}" width="{bw * frac:.1f}" height="8" rx="4" fill="#1a73e8"/>')
     A(f'<text id="val-power" x="{x_val}" y="{yp}" text-anchor="end" class="val">{V["power"]:.2f} kW</text>')
+    A('</g>')
     return y + h
 
 
@@ -594,9 +608,39 @@ def _tag(m):
     return f"<text{attrs}>{text}</text>"
 
 
+# Flow animation over the pipes (paths are drawn in the direction of flow): the liquids (brine, heating water) get
+# slow soft dashes; the refrigerant pipes are hollow tubes (outline = temperature colour, core-<id> inside) with fast
+# dots of the pipe's colour. Overlay ids: flow-<id>; class "run" shows them (card.js).
+FLOW_LIQUID = {"pipe-borehole-down", "pipe-borehole-up", "pipe-brine-in", "pipe-brine-out", "pipe-supply",
+               "pipe-co-supply", "pipe-cwu-supply", "pipe-co-return", "pipe-cwu-return", "pipe-return"}
+FLOW_THIN = {"coil-evaporator", "coil-condenser", "pipe-floor"}
+FLOW_REVERSED = {"coil-condenser"}        # drawn from the outlet to the inlet
+FLOW_REF = {"ref-suction", "ref-discharge", "ref-liquid", "ref-expanded"}
+
+
+def add_flows():
+    for i, s in enumerate(o):
+        m = re.match(r'<path id="([\w-]+)"[^>]*?\sd="([^"]+)"', s)
+        if not m:
+            continue
+        pid, d = m.groups()
+        run = " run" if ('stroke="url(#grad-floor)"' in s and co) or (
+            "url(" not in s and f'stroke="{OFF}"' not in s) else ""
+
+        def ov(prefix, cls, extra=""):
+            return f'<path id="{prefix}-{pid}" class="flow {cls}{run}" d="{d}"{extra}/>'
+        if pid in FLOW_LIQUID or pid in FLOW_THIN:
+            cls = "liquid" + (" thin" if pid in FLOW_THIN else "") + (" rev" if pid in FLOW_REVERSED else "")
+            o[i] = s + ov("flow", cls)
+        elif pid in FLOW_REF:
+            stroke = re.search(r'stroke="([^"]+)"', s).group(1)
+            o[i] = s + f'<path id="core-{pid}" class="core" d="{d}"/>' + ov("flow", "gas", f' style="stroke:{stroke}"')
+
+
 def render(layout):
     o.clear()
     layout()
+    add_flows()
     svg = "\n".join(o)
     svg = re.sub(r"<text([^>]*)>([^<]*)</text>", _tag, svg)
     svg = re.sub(r'<rect (width="\d+" height="\d+" fill="#f1f3f4")/>', r'<rect class="bg" \1/>', svg, count=1)

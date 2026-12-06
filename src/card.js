@@ -74,6 +74,7 @@ const EDITOR_LABELS = {
     fallback_setpoint: "Zadana awaryjna (r32)", room_factor: "Waga temp. pokojowej",
     alarm_indoor_sensor: "Alarm czujnika pokojowego", transmit: "Nadawanie czujnika pokojowego (wyłącznik)",
     power: "Pobór mocy (W / kW)", power_max: "Skala mocy (kW)", mode: "Tryb pracy",
+    animation: "Animacje (przepływ, pompy, sprężarka)",
   },
   en: {
     title: "Title", language: "Language", layout: "Drawing layout", entities: "Entities", device: "ESPHome device (fills in the entities)", ground: "Ground loop", heat_pump: "Heat pump",
@@ -89,7 +90,7 @@ const EDITOR_LABELS = {
     indoor_target: "Active target (r03)", fallback_setpoint: "Fallback setpoint (r32)",
     room_factor: "Room factor", alarm_indoor_sensor: "Room sensor alarm",
     transmit: "Room sensor transmission (switch)", power: "Power (W / kW)", power_max: "Power scale (kW)",
-    mode: "Operating mode",
+    mode: "Operating mode", animation: "Animations (flow, pumps, compressor)",
   },
 };
 
@@ -274,6 +275,7 @@ function editorSchema(lang, deviceEntities, entities = {}) {
           },
         },
         { name: "power_max", selector: { number: { min: 0.5, max: 30, step: 0.5, mode: "box", unit_of_measurement: "kW" } } },
+        { name: "animation", selector: { boolean: {} } },
       ],
     },
     { name: "device", selector: { device: { filter: { integration: "esphome" } } } },
@@ -383,6 +385,7 @@ const STYLE = `
   svg.portrait { max-width: 520px; margin: 0 auto; }
   svg .bg { fill: transparent; }
   svg .box { fill: var(--card-background-color, #fff); }
+  svg .core { stroke: var(--card-background-color, #fff); }
   svg .panel { fill: var(--secondary-background-color, #f8f9fa); }
   svg .lbl { fill: var(--secondary-text-color, #5f6368); }
   svg .val, svg .title { fill: var(--primary-text-color, #202124); }
@@ -391,8 +394,10 @@ const STYLE = `
   svg .hit { fill: transparent; cursor: pointer; }
   svg .hit:hover { fill: var(--primary-color, #03a9f4); fill-opacity: 0.08; }
   svg #btn-sp-down, svg #btn-sp-up { cursor: pointer; }
-  svg.paused .spin { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) { svg .spin { animation: none; } }
+  svg.paused .spin, svg.paused .flow { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { svg .spin, svg .flow { animation: none; } }
+  /* animation: false — nothing moves; the flow patterns stay as a still marking of water / refrigerant */
+  svg.still .spin, svg.still .flow { animation: none; }
   svg #btn-sp-down:active circle, svg #btn-sp-up:active circle { fill: #c6dafc; }
 `;
 
@@ -422,6 +427,8 @@ class ThermiaHeatpumpCard extends HTMLElement {
     if (config.device !== undefined && typeof config.device !== "string") throw new Error("device: must be a device id");
     if (config.power_max !== undefined && !(Number(config.power_max) > 0))
       throw new Error("power_max: must be a number of kW above 0");
+    if (config.animation !== undefined && typeof config.animation !== "boolean")
+      throw new Error("animation: must be true or false");
     this._config = config;
     this._ents = config.entities;
     this._detectedFor = undefined;
@@ -469,6 +476,7 @@ class ThermiaHeatpumpCard extends HTMLElement {
     this._root.innerHTML = `<style>${STYLE}</style><ha-card>${title}${svg}</ha-card>`;
     this._svg = this._root.querySelector("svg");
     this._svg.classList.toggle("portrait", this._layout === "portrait");
+    this._svg.classList.toggle("still", this._config.animation === false);
     this._svg.removeAttribute("width");
     this._svg.removeAttribute("height");
     for (const el of this._svg.querySelectorAll("[data-i18n]")) el.textContent = this._t(el.dataset.i18n);
@@ -585,9 +593,19 @@ class ThermiaHeatpumpCard extends HTMLElement {
     if (color !== undefined) el.style.fill = color;
   }
 
-  _stroke(id, color) {
+  // A pipe that is not in use is grey; its flow animation (flow-<id>, see schematic.py) runs otherwise.
+  // The refrigerant's dots take the pipe's colour, the liquids' dashes stay white.
+  _stroke(id, color, flowing = color !== OFF) {
     const el = this._el(id);
     if (el) el.style.stroke = color;
+    this._flow(id, flowing);
+    const flow = id.startsWith("ref-") && this._el(`flow-${id}`);
+    if (flow) flow.style.stroke = color;
+  }
+
+  _flow(id, on) {
+    const el = this._el(`flow-${id}`);
+    if (el) el.classList.toggle("run", !!on);
   }
 
   _fill(id, color) {
@@ -691,18 +709,24 @@ class ThermiaHeatpumpCard extends HTMLElement {
       Number.isFinite(integral) && integral < 0 ? "#c5221f" : undefined);
     this._temp("supply_target", "val-target");
     this._text("val-target-now", Number.isFinite(t1) ? ` (T1 ${this._fmt(t1, 1, " °C")})` : "");
-    // power: bar on a 0..power_max kW scale (the compressor's range); above it the aux heaters run: full and red.
-    // Without a power entity the row is hidden and the panel shortened.
+    // The current and power rows are hidden without their entity; the power row moves up into the current's place
+    // and the panel gets shorter.
+    const hasCurrent = !!this._ents.current;
     const hasPower = !!this._ents.power;
-    for (const id of ["lbl-power", "power-track", "power-bar", "val-power"]) {
-      const el = this._el(id);
-      if (el) el.style.display = hasPower ? "" : "none";
-    }
+    const rowCurrent = this._el("row-current");
+    const rowPower = this._el("row-power");
     const panel = this._el("target-panel");
+    const step = panel ? Number(panel.dataset.step) : 0;
+    if (rowCurrent) rowCurrent.style.display = hasCurrent ? "" : "none";
+    if (rowPower) {
+      rowPower.style.display = hasPower ? "" : "none";
+      rowPower.setAttribute("transform", hasCurrent ? "" : `translate(0,${-step})`);
+    }
     if (panel) {
       if (!panel.dataset.hFull) panel.dataset.hFull = panel.getAttribute("height");
-      panel.setAttribute("height", hasPower ? panel.dataset.hFull : panel.dataset.hShort);
+      panel.setAttribute("height", Number(panel.dataset.hFull) - step * (!hasCurrent + !hasPower));
     }
+    // power: bar on a 0..power_max kW scale (the compressor's range); above it the aux heaters run: full and red.
     const power = this._kw("power");
     const powerMax = Number(this._config.power_max) || 3;
     const over = power > powerMax;
@@ -737,7 +761,7 @@ class ThermiaHeatpumpCard extends HTMLElement {
     const ret = supplyOn === false ? OFF : tcol(t2);
     this._stroke("pipe-supply", hot);
     this._stroke("pipe-return", ret);
-    this._stroke("coil-condenser", tcol(t1));
+    this._stroke("coil-condenser", tcol(t1), supplyOn !== false && Number.isFinite(t1));
     this._fill("condenser", tcol(t1));
     this._stroke("pipe-co-supply", dhw ? OFF : hot);
     this._stroke("pipe-co-return", dhw ? OFF : ret);
@@ -748,6 +772,7 @@ class ThermiaHeatpumpCard extends HTMLElement {
     const gOut = this._el("grad-floor-out");
     if (gIn) gIn.setAttribute("stop-color", dhw ? OFF : hot);
     if (gOut) gOut.setAttribute("stop-color", dhw ? OFF : ret);
+    this._flow("pipe-floor", !dhw && hot !== OFF);
     this._fill("st-valve-co", dhw ? "#ffffff" : hot);
     this._fill("st-valve-cwu", dhw ? hot : "#ffffff");
     // the arrow points where the water goes in the drawing: CO right / CWU down, or CO up / CWU right in portrait
@@ -865,7 +890,7 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
     const lang = langOf(this._hass);
     this._form.hass = this._hass;
     this._form.computeLabel = (schema) => EDITOR_LABELS[lang][schema.name] || schema.name;
-    this._form.data = this._config;
+    this._form.data = { ...this._config, animation: this._config.animation !== false };
     this._form.schema = editorSchema(lang, deviceEntityIds(this._hass, this._config.device), this._config.entities);
   }
 
@@ -898,6 +923,7 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
     }
     for (const k of ["device", "title", "language", "power_max"]) if (!cfg[k]) delete cfg[k];
     if (!cfg.layout || cfg.layout === "auto") delete cfg.layout;
+    if (cfg.animation !== false) delete cfg.animation;   // on by default
     this._config = cfg;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: cfg }, bubbles: true, composed: true }));
     this._render();

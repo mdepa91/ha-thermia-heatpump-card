@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>thermia-heatpump-card demo</title>
+<style>
+  body { margin: 0; background: #111111; }
+  #demo { width: 960px; --card-background-color: #1c1c1c; --secondary-background-color: #282828;
+          --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; }
+</style>
+</head>
+<body>
+<div id="demo"></div>
+<script>
+  customElements.define("ha-card", class extends HTMLElement {
+    connectedCallback() {
+      this.style.display = "block";
+      this.style.background = "var(--card-background-color)";
+      this.style.color = "var(--primary-text-color)";
+    }
+  });
+</script>
+<script src="../dist/thermia-heatpump-card.js"></script>
+<script>
+  // Simulated compressor start (values follow a real start-up of a Thermia pump): idle with the heating pump
+  // running, then the brine pump starts, the compressor follows and the circuits warm up / cool down.
+  // test/demo.py steps through it with demoAt(seconds) and records docs/demo.webp.
+  const E = (s, attrs = {}) => ({ state: String(s), attributes: attrs });
+  const entities = {
+    outdoor: "sensor.outdoor", heatstop: "number.heatstop", brine_in: "sensor.brine_in", brine_out: "sensor.brine_out",
+    brine_pump: "binary_sensor.brine_pump", brine_pump_speed: "sensor.brine_pump_speed",
+    compressor: "binary_sensor.compressor", hot_gas: "sensor.hot_gas", current: "sensor.current",
+    aux_3kw: "binary_sensor.aux_3kw", aux_6kw: "binary_sensor.aux_6kw", integral: "sensor.integral",
+    supply: "sensor.t1", return: "sensor.t2", supply_target: "sensor.supply_target",
+    supply_pump: "binary_sensor.supply_pump", supply_pump_speed: "sensor.supply_pump_speed",
+    hotwater_production: "binary_sensor.hotwater", hotwater: "sensor.t3",
+    room_temperature: "number.room_temp", setpoint: "number.room_setpoint", indoor_target: "sensor.indoor_target",
+    fallback_setpoint: "number.fallback", room_factor: "number.room_factor",
+    alarm_indoor_sensor: "binary_sensor.room_alarm", transmit: "switch.room_transmit",
+    power: "sensor.power", mode: "select.mode",
+  };
+  const BRINE_START = 2, COMP_START = 4, END = 14;
+  // eases from a to b between t0 and t1 (exponential approach, like a real temperature)
+  const ramp = (t, t0, t1, a, b) => t <= t0 ? a : a + (b - a) * (1 - Math.exp(-3 * Math.min(t - t0, t1 - t0) / (t1 - t0)));
+  function values(t) {
+    t = Math.floor(t);  // the sensors publish once a second
+    const brine = t >= BRINE_START, comp = t >= COMP_START;
+    return {
+      outdoor: 3, bi: ramp(t, COMP_START, END, 9, 4.5), bo: ramp(t, COMP_START, END, 8.6, 1.2),
+      bp: brine, bps: brine ? 100 : 0, comp, hg: ramp(t, COMP_START, END, 18, 78),
+      cur: comp ? ramp(t, COMP_START, COMP_START + 2, 9, 6.1) : 0, int: ramp(t, 0, END, -90, -212),
+      t1: ramp(t, COMP_START, END, 24, 38.5), t2: ramp(t, COMP_START + 1, END, 23.8, 32), tgt: 39,
+      sps: comp ? 68 : 30, t3: 47, room: 20.4, set: 21, pw: comp ? ramp(t, COMP_START, COMP_START + 2, 2100, 1650) : 12,
+    };
+  }
+  function states(v) {
+    const f = (x, d = 1) => x.toFixed(d);
+    return {
+      "sensor.outdoor": E(f(v.outdoor)), "number.heatstop": E(17), "sensor.brine_in": E(f(v.bi)),
+      "sensor.brine_out": E(f(v.bo)), "binary_sensor.brine_pump": E(v.bp ? "on" : "off"),
+      "sensor.brine_pump_speed": E(v.bps), "binary_sensor.compressor": E(v.comp ? "on" : "off"),
+      "sensor.hot_gas": E(f(v.hg, 0)), "sensor.current": E(f(v.cur)), "binary_sensor.aux_3kw": E("off"),
+      "binary_sensor.aux_6kw": E("off"), "sensor.integral": E(f(v.int, 0)), "sensor.t1": E(f(v.t1)),
+      "sensor.t2": E(f(v.t2)), "sensor.supply_target": E(v.tgt), "binary_sensor.supply_pump": E("on"),
+      "sensor.supply_pump_speed": E(v.sps), "binary_sensor.hotwater": E("off"), "sensor.t3": E(v.t3),
+      "number.room_temp": E(v.room, { min: 0, max: 31.9, step: 0.1 }),
+      "number.room_setpoint": E(v.set, { min: 16, max: 31.5, step: 0.5 }), "sensor.indoor_target": E(v.set),
+      "number.fallback": E(20), "number.room_factor": E(3), "binary_sensor.room_alarm": E("off"),
+      "switch.room_transmit": E("on"), "sensor.power": E(f(v.pw, 0), { unit_of_measurement: "W" }),
+      "select.mode": E("Auto"),
+    };
+  }
+  const card = document.createElement("thermia-heatpump-card");
+  card.setConfig({ language: "en", entities });
+  document.getElementById("demo").appendChild(card);
+  let lastSecond;
+  // Shows the state at `t` seconds, with every CSS animation (flow, spinning) frozen at that moment.
+  window.demoAt = (t) => {
+    if (Math.floor(t) !== lastSecond) {
+      lastSecond = Math.floor(t);
+      card.hass = { language: "en", themes: { darkMode: true }, states: states(values(t)), callService: () => {} };
+    }
+    for (const a of card.shadowRoot.getAnimations()) {
+      a.pause();
+      a.currentTime = t * 1000;
+    }
+  };
+  window.DEMO_END = END;
+</script>
+</body>
+</html>

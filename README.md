@@ -1,5 +1,7 @@
 # Thermia heat pump card
 
+**English** | [Polski](README.pl.md)
+
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mdepa91)
 
 A Home Assistant Lovelace card that draws a Thermia / Danfoss ground-source heat pump and shows how it works right
@@ -11,10 +13,11 @@ Made for [esphome-thermia](https://github.com/mdepa91/esphome-thermia) (pump reg
 [esphome-thermia-room](https://github.com/mdepa91/esphome-thermia-room) (room sensor emulation). It works with any
 entities, though: it only needs their entity IDs.
 
-![The card on a real Thermia pump: the compressor starts, the refrigerant circuit warms up and the pipe colours follow the temperatures](docs/demo.webp)
+![The card during a compressor start: the brine pump and the compressor start, the circuits warm up and cool down, and the pipe colours follow the temperatures](docs/demo.webp)
 
-*Recorded on a real Thermia pump: the compressor starts, the refrigerant circuit and the supply line warm up, and
-the colours follow the temperatures live.*
+*A compressor start (simulated in `test/demo.html` with values from a real Thermia pump): the brine pump and the
+compressor start, the refrigerant circuit and the supply line warm up, the ground loop cools down, and the colours
+follow the temperatures.*
 
 ## Features
 
@@ -22,7 +25,10 @@ the colours follow the temperatures live.*
   does not use turns grey, and so do pipes whose pump is stopped.
 - **The refrigerant circuit** (evaporator → compressor → condenser → expansion valve) is coloured from the brine,
   hot gas and return temperatures, and turns grey when the compressor stops.
-- **Animation:** the compressor fan and the pump impellers spin while they run.
+- **Animation:** the compressor fan and the pump impellers spin while they run. The flow animation tells the media
+  apart: brine and heating water move as slow soft dashes, while the refrigerant pipes are drawn as hollow tubes
+  with fast dots of the pipe's colour inside. A pipe flows only while it is in use (its pump runs, the 3-way valve
+  feeds it, the compressor runs). `animation: false` stops all motion; the dashes and dots stay as a still marking.
 - **Setpoint:** the − / + buttons change the room setpoint. Quick repeated clicks are sent as one
   `number.set_value` call.
 - **Click a value, its label or its icon** to open the more-info dialog of its entity.
@@ -81,6 +87,7 @@ title: Heat pump            # optional
 language: pl               # optional: pl | en, default = Home Assistant language
 layout: auto               # optional: auto | landscape | portrait, default auto (portrait below 700 px)
 power_max: 3               # optional: power bar scale in kW, default 3
+animation: true            # optional: false stops every animation (flow, pumps, compressor), default true
 entities:
   outdoor: sensor.thermia_temp_outdoor
   heatstop: number.thermia_setting_heating_stop_temp
@@ -138,7 +145,7 @@ views:
 | `brine_in`, `brine_out` | `temp_brine_in`, `temp_brine_out` | Ground loop pipes |
 | `brine_pump`, `brine_pump_speed` | `brine_pump`, `brine_pump_speed` | Brine pump (on/off, %) |
 | `compressor` | `compressor` | Compressor (spins when on) |
-| `hot_gas`, `current` | `temp_hot_gas`, `current` | Values next to the compressor |
+| `hot_gas`, `current` | `temp_hot_gas`, `current` | Hot gas over the discharge pipe; "Current" row in the panel under the compressor, hidden when not set |
 | `aux_3kw`, `aux_6kw` | `aux_3kw`, `aux_6kw` | Heater in the supply line, total kW above it |
 | `integral` | `integral` | Integral (red when negative) |
 | `supply`, `return`, `supply_target` | `temp_supply`, `temp_return`, `temp_supply_target` | T1, T2, supply target (with the current T1 in brackets) |
@@ -166,8 +173,8 @@ A pump counts as running if its binary sensor is on. Without one, it counts as r
   only when one of its own entities has changed. How often the values change depends on the integration:
   esphome-thermia publishes them every `update_interval`.
 - The spinning icons rotate at 30 frames per second instead of 60. A card with three spinning icons costs about
-  2.5 % of one CPU core in Chromium without GPU acceleration. The animation pauses while the card is off
-  screen, and stops completely with the system setting "reduce motion".
+  2.5 % of one CPU core in Chromium without GPU acceleration. The animations (also the pipe flow) pause while the card is
+  off screen, and stop completely with the system setting "reduce motion" or with `animation: false`.
 
 ## Development
 
@@ -179,24 +186,12 @@ python3 build.py            # regenerates src/heatpump*.svg and writes dist/ther
   single source. Both use the same `id` for every dynamic element, and every label has a `data-i18n` key.
 - `src/card.js` is the card logic and the PL / EN texts.
 - `test/index.html` renders five scenarios (two of them phone-sized) with a fake `hass` object. `test/render.py` screenshots them in Chromium
-  and checks the buttons and the more-info dialog:
+  and checks the buttons and the more-info dialog. `test/demo.html` + `test/demo.py` record `docs/demo.webp`:
 
   ```sh
   docker run --rm -v $PWD:/w -w /w mcr.microsoft.com/playwright/python:v1.58.0-jammy \
     sh -c "pip install -q playwright==1.58.0 && python3 test/render.py"
   ```
-
-## Polski
-
-Karta Lovelace z rysunkiem pompy ciepła Thermia / Danfoss. Pokazuje dolne źródło, obieg czynnika ze sprężarką,
-zawór trójdrogowy, ogrzewanie podłogowe (CO), zasobnik CWU i czujnik pokojowy. Rury mają kolor zależny od
-temperatury, a sprężarka i pompy obracają się, gdy pracują. Temperaturę zadaną zmienia się przyciskami − / +, a
-kliknięcie wartości otwiera szczegóły encji. Opcjonalnie: pobór mocy jako pasek w skali 0–3 kW (`power`,
-`power_max`; powyżej skali, czyli na grzałkach, pasek robi się czerwony) i tryb pracy pompy jako ikona (`mode`),
-której kliknięcie otwiera encję i pozwala zmienić tryb. Język (PL / EN) dobiera się automatycznie według ustawień Home
-Assistanta albo przez `language:`. Na telefonie (karta węższa niż 700 px) rysunek układa się pionowo: CO / CWU na
-górze, pompa ciepła w środku, dolne źródło na dole; wymusza się to przez `layout:`. Konfiguracja: sekcja *Configuration* wyżej; klucze odpowiadają encjom z
-esphome-thermia i esphome-thermia-room.
 
 ## License
 

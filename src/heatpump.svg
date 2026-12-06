@@ -2,7 +2,7 @@
 <defs>
   <style>
     .pipe{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-    .ref{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+    .ref{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
     .lbl{fill:#5f6368;font-size:12px}
     .val{fill:#202124;font-size:14px;font-weight:bold}
     .title{fill:#202124;font-size:14px;font-weight:bold}
@@ -11,6 +11,15 @@
     .spin{transform-box:fill-box;transform-origin:center;animation:th-spin 2s steps(60) infinite}
     .impeller.spin{animation:th-spin 1.6s steps(48) infinite}
     @keyframes th-spin{to{transform:rotate(360deg)}}
+    .flow{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;display:none}
+    .flow.run{display:inline}
+    .flow.liquid{stroke-opacity:.55;stroke-width:3;stroke-dasharray:10 14;animation:th-flow24 1.4s linear infinite}
+    .flow.liquid.thin{stroke-width:2}
+    .core{fill:none;stroke:#fff;stroke-width:5;pointer-events:none}
+    .flow.gas{stroke-width:4;stroke-dasharray:0 9;animation:th-flow9 .4s linear infinite}
+    .flow.rev{animation-direction:reverse}
+    @keyframes th-flow24{to{stroke-dashoffset:-24}}
+    @keyframes th-flow9{to{stroke-dashoffset:-9}}
   </style>
   <pattern id="soil" width="16" height="16" patternUnits="userSpaceOnUse">
     <rect width="16" height="16" fill="#a47551"/><circle cx="4" cy="5" r="1.4" fill="#8a5f3e"/>
@@ -33,10 +42,10 @@
 <rect x="10" y="420" width="230" height="170" rx="6" fill="url(#soil)"/>
 <rect x="10" y="414" width="230" height="8" fill="#34a853"/>
 <text x="140" y="448" class="title" style="fill:#ffffff" data-i18n="ground">Dolne źródło</text>
-<path id="pipe-borehole-up" class="pipe" stroke="#0f9edb" d="M110,560 Q90,580 70,560 V420"/>
-<path id="pipe-borehole-down" class="pipe" stroke="#1a81e3" d="M110,420 V560"/>
-<path id="pipe-brine-in" class="pipe" stroke="#0f9edb" d="M70,420 V200 H325"/>
-<path id="pipe-brine-out" class="pipe" stroke="#1a81e3" d="M325,280 H110 V420"/>
+<path id="pipe-borehole-up" class="pipe" stroke="#0f9edb" d="M110,560 Q90,580 70,560 V420"/><path id="flow-pipe-borehole-up" class="flow liquid run" d="M110,560 Q90,580 70,560 V420"/>
+<path id="pipe-borehole-down" class="pipe" stroke="#1a81e3" d="M110,420 V560"/><path id="flow-pipe-borehole-down" class="flow liquid run" d="M110,420 V560"/>
+<path id="pipe-brine-in" class="pipe" stroke="#0f9edb" d="M70,420 V200 H325"/><path id="flow-pipe-brine-in" class="flow liquid run" d="M70,420 V200 H325"/>
+<path id="pipe-brine-out" class="pipe" stroke="#1a81e3" d="M325,280 H110 V420"/><path id="flow-pipe-brine-out" class="flow liquid run" d="M325,280 H110 V420"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(70,500) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(110,500) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(70,320) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -51,10 +60,10 @@
 <text x="128" y="310" class="lbl" data-i18n="brine_out">DŹ wyjście</text>
 <text id="val-brine-out" x="128" y="326" class="val" style="fill:#1a81e3">-1.4 °C</text>
 <text x="314" y="134" class="title" data-i18n="heat_pump">Pompa ciepła</text>
-<path id="ref-suction" class="ref" stroke="#2563eb" d="M350,170 V150 H426"/>
-<path id="ref-discharge" class="ref" stroke="#dc2626" d="M474,150 H550 V170"/>
-<path id="ref-liquid" class="ref" stroke="#d6b511" d="M550,310 V350 H466"/>
-<path id="ref-expanded" class="ref" stroke="#2563eb" d="M434,350 H350 V310"/>
+<path id="ref-suction" class="ref" stroke="#2563eb" d="M350,170 V150 H426"/><path id="core-ref-suction" class="core" d="M350,170 V150 H426"/><path id="flow-ref-suction" class="flow gas run" d="M350,170 V150 H426" style="stroke:#2563eb"/>
+<path id="ref-discharge" class="ref" stroke="#dc2626" d="M474,150 H550 V170"/><path id="core-ref-discharge" class="core" d="M474,150 H550 V170"/><path id="flow-ref-discharge" class="flow gas run" d="M474,150 H550 V170" style="stroke:#dc2626"/>
+<path id="ref-liquid" class="ref" stroke="#d6b511" d="M550,310 V350 H466"/><path id="core-ref-liquid" class="core" d="M550,310 V350 H466"/><path id="flow-ref-liquid" class="flow gas run" d="M550,310 V350 H466" style="stroke:#d6b511"/>
+<path id="ref-expanded" class="ref" stroke="#2563eb" d="M434,350 H350 V310"/><path id="core-ref-expanded" class="core" d="M434,350 H350 V310"/><path id="flow-ref-expanded" class="flow gas run" d="M434,350 H350 V310" style="stroke:#2563eb"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(390,150) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(512,150) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(550,330) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -62,10 +71,10 @@
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(390,350) rotate(180)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(350,330) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <rect id="evaporator" x="325" y="170" width="50" height="140" rx="10" fill="#0f9edb" fill-opacity="0.25" stroke="#5f6368" stroke-width="1.5"/>
-<path id="coil-evaporator" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325" fill="none" stroke="#0f9edb" stroke-width="4" stroke-linejoin="round"/>
+<path id="coil-evaporator" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325" fill="none" stroke="#0f9edb" stroke-width="4" stroke-linejoin="round"/><path id="flow-coil-evaporator" class="flow liquid thin run" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325"/>
 <g transform="translate(-40,0)">
 <rect id="condenser" x="565" y="170" width="50" height="140" rx="10" fill="#ef9f0c" fill-opacity="0.25" stroke="#5f6368" stroke-width="1.5"/>
-<path id="coil-condenser" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615" fill="none" stroke="#ef9f0c" stroke-width="4" stroke-linejoin="round"/>
+<path id="coil-condenser" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615" fill="none" stroke="#ef9f0c" stroke-width="4" stroke-linejoin="round"/><path id="flow-coil-condenser" class="flow liquid thin rev run" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615"/>
 </g>
 <text x="350" y="374" text-anchor="middle" class="lbl" font-size="10" data-i18n="evaporator">parownik</text>
 <text x="550" y="374" text-anchor="middle" class="lbl" font-size="10" data-i18n="condenser">skraplacz</text>
@@ -88,24 +97,28 @@
 <text x="450" y="278" text-anchor="middle" class="lbl" font-size="11" data-i18n="mode">Tryb pracy</text>
 <text id="val-mode" x="450" y="295" text-anchor="middle" class="val" font-size="13">Auto</text>
 </g>
-<rect id="target-panel" x="316" y="392" width="268" height="112" data-h-short="88" rx="8" class="panel" fill="#f8f9fa" stroke="#dadce0"/>
+<rect id="target-panel" x="316" y="392" width="268" height="112" data-step="24" rx="8" class="panel" fill="#f8f9fa" stroke="#dadce0"/>
 <text x="330" y="416" class="lbl" data-i18n="integral">Integral</text>
 <text id="val-integral" x="570" y="416" text-anchor="end" class="val">-120 °C·min</text>
 <text x="330" y="440" class="lbl" data-i18n="supply_target">Zasilanie zadana</text>
 <text x="570" y="440" text-anchor="end"><tspan id="val-target" class="val" fill="#f0990e">39.0 °C</tspan><tspan id="val-target-now" class="lbl"> (T1 38.2 °C)</tspan></text>
+<g id="row-current">
 <text x="330" y="464" class="lbl" data-i18n="current">Prąd</text>
 <text id="val-current" x="570" y="464" text-anchor="end" class="val">6.2 A</text>
+</g>
+<g id="row-power">
 <text id="lbl-power" x="330" y="488" class="lbl" data-i18n="power">Pobór mocy</text>
 <rect id="power-track" x="400" y="479" width="106" height="8" rx="4" fill="#dadce0"/>
 <rect id="power-bar" x="400" y="479" width="65.4" height="8" rx="4" fill="#1a73e8"/>
 <text id="val-power" x="570" y="488" text-anchor="end" class="val">1.85 kW</text>
+</g>
 <g transform="translate(-40,0)">
-<path id="pipe-supply" class="pipe" stroke="#ef9f0c" d="M615,200 H750"/>
-<path id="pipe-co-supply" class="pipe" stroke="#ef9f0c" d="M776,200 H835 V125 H872"/>
-<path id="pipe-cwu-supply" class="pipe" stroke="#c4c7cc" d="M763,213 V275"/>
-<path id="pipe-co-return" class="pipe" stroke="#d6b511" d="M872,265 H845 V470"/>
-<path id="pipe-cwu-return" class="pipe" stroke="#c4c7cc" d="M763,440 V470"/>
-<path id="pipe-return" class="pipe" stroke="#d6b511" d="M845,470 H660 V280 H615"/>
+<path id="pipe-supply" class="pipe" stroke="#ef9f0c" d="M615,200 H750"/><path id="flow-pipe-supply" class="flow liquid run" d="M615,200 H750"/>
+<path id="pipe-co-supply" class="pipe" stroke="#ef9f0c" d="M776,200 H835 V125 H872"/><path id="flow-pipe-co-supply" class="flow liquid run" d="M776,200 H835 V125 H872"/>
+<path id="pipe-cwu-supply" class="pipe" stroke="#c4c7cc" d="M763,213 V275"/><path id="flow-pipe-cwu-supply" class="flow liquid" d="M763,213 V275"/>
+<path id="pipe-co-return" class="pipe" stroke="#d6b511" d="M872,265 H845 V470"/><path id="flow-pipe-co-return" class="flow liquid run" d="M872,265 H845 V470"/>
+<path id="pipe-cwu-return" class="pipe" stroke="#c4c7cc" d="M763,440 V470"/><path id="flow-pipe-cwu-return" class="flow liquid" d="M763,440 V470"/>
+<path id="pipe-return" class="pipe" stroke="#d6b511" d="M845,470 H660 V280 H615"/><path id="flow-pipe-return" class="flow liquid run" d="M845,470 H660 V280 H615"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(805,200) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(845,400) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5,-5 L5,0 L-5,5" transform="translate(800,470) rotate(180)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -123,7 +136,7 @@
 <text x="782" y="142" text-anchor="middle" class="lbl" font-size="11" data-i18n="valve">zawór 3D</text>
 <rect class="box" x="866" y="110" width="104" height="170" rx="8" fill="#ffffff" stroke="#dadce0"/>
 <text x="918" y="102" text-anchor="middle" class="title" data-i18n="heating">CO</text>
-<path id="pipe-floor" fill="none" stroke="url(#grad-floor)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M872,125 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 H872"/>
+<path id="pipe-floor" fill="none" stroke="url(#grad-floor)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M872,125 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 H872"/><path id="flow-pipe-floor" class="flow liquid thin run" d="M872,125 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 a10.00,10.00 0 0 0 0,20.00 H955 a10.00,10.00 0 0 1 0,20.00 H885 H872"/>
 <g id="tank">
 <rect class="box" x="718" y="270" width="90" height="175" rx="32" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
 <rect id="fill-tank" x="721" y="273" width="84" height="169" rx="29" fill="#f05c1b" opacity="0.18"/>
