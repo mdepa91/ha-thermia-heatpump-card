@@ -37,6 +37,10 @@ temperaturami.*
   sprężarki. Powyżej skali pracują grzałki: pasek jest pełny i czerwony. Skalę zmienia się przez `power_max:`.
 - **Tryb pracy** (opcjonalnie, `setting_main_mode` z esphome-thermia): ikona bieżącego trybu (wyłączona, auto, tylko
   pompa ciepła, tylko grzałki, tylko CWU). Kliknięcie otwiera encję, gdzie można zmienić tryb.
+- **Baner alarmów:** gdy którakolwiek encja alarmu pompy jest włączona, czerwony baner nad rysunkiem wymienia
+  aktywne alarmy (np. „Alarm: przepływ DŹ · kolejność faz”) i pulsuje, żeby zwracać uwagę; kliknięcie otwiera
+  pierwszy z nich. Encja ogólna `alarm` pokazuje się tylko, gdy nie ma konkretnego alarmu. Gdy wszystkie są
+  wyłączone, baner znika.
 - **Telefony:** na karcie węższej niż 700 px rysunek układa się pionowo (CO / CWU na górze, pompa ciepła w środku,
   dolne źródło na dole), żeby tekst był czytelny. Wybrany układ można wymusić przez `layout:`.
 - **Polski i angielski**, wybierane automatycznie według języka Home Assistanta albo wymuszane przez `language:`.
@@ -117,6 +121,7 @@ entities:
   fallback_setpoint: number.thermia_setting_indoor_temp
   room_factor: number.thermia_room_factor
   alarm_indoor_sensor: binary_sensor.thermia_alarm_indoor_sensor
+  alarm: binary_sensor.thermia_alarm           # alarm ogólny; klucze szczegółowe (alarm_high_pressure, …) działają tak samo
   transmit: switch.thermia_room_sensor_transmission
   power: sensor.heat_pump_power
   mode: select.thermia_operating_mode
@@ -161,6 +166,7 @@ views:
 | `fallback_setpoint` | `setting_indoor_temp` | Własna wartość zadana pompy (r32) |
 | `room_factor` | `setting_room_factor` | Waga temperatury pokojowej. Przy 0 pompa nie korzysta z czujnika pokojowego (reguluje do r32): etykieta pokazuje „czujnik pominięty” |
 | `alarm_indoor_sensor` | `alarm_indoor_sensor` | „czujnik OK” / „ALARM czujnika” |
+| `alarm`, `alarm_high_pressure`, `alarm_low_pressure`, `alarm_motor_breaker`, `alarm_brine_flow`, `alarm_brine_temperature`, `alarm_outdoor_sensor`, `alarm_supply_sensor`, `alarm_return_sensor`, `alarm_hotwater_sensor`, `alarm_phase_order`, `alarm_overheating` | te same nazwy | Czerwony baner nad rysunkiem, gdy którykolwiek jest włączony; wymienia aktywne alarmy (pulsuje), kliknięcie otwiera pierwszy |
 | `transmit` | `transmit` (thermia_room) – diagnostyczny `switch` | Ikona nadawania obok etykiety alarmu; gdy wyłączone, linia 303/304 blednie. Kliknięcie otwiera przełącznik |
 | `power` | – (osobny licznik, W lub kW) | Wiersz „Pobór mocy” z paskiem w skali 0..`power_max` kW; powyżej czerwony (grzałki). Ukryty, gdy nie ustawiono |
 | `mode` | `setting_main_mode` – `select` | Ikona trybu pracy wewnątrz pompy ciepła (poziomo) albo pod czujnikiem pokojowym (pionowo). Kliknięcie otwiera select |
@@ -176,8 +182,9 @@ Pompa jest uznawana za pracującą, jeśli jej binary sensor jest włączony. Be
   przerysowuje się tylko wtedy, gdy zmieniła się któraś z jej encji. Jak często zmieniają się wartości, zależy od
   integracji: esphome-thermia publikuje je co `update_interval`.
 - Obracające się ikony mają 30 klatek na sekundę zamiast 60. Karta z trzema obracającymi się ikonami zużywa ok.
-  2,5 % jednego rdzenia CPU w Chromium bez akceleracji GPU. Animacje (także przepływ w rurach) zatrzymują się, gdy
-  karty nie widać, i wyłączają całkowicie przy systemowym ustawieniu „ogranicz ruch” albo przy `animation: false`.
+  2,5 % jednego rdzenia CPU w Chromium bez akceleracji GPU. Animacje (także przepływ w rurach i pulsowanie banera
+  alarmów) zatrzymują się, gdy karty nie widać, i wyłączają całkowicie przy systemowym ustawieniu „ogranicz ruch”
+  albo przy `animation: false`.
 
 ## Rozwój
 
@@ -188,7 +195,7 @@ python3 build.py            # generuje src/heatpump*.svg i zapisuje dist/thermia
 - `src/schematic.py` rysuje oba obrazki (poziomy `heatpump.svg`, pionowy `heatpump-portrait.svg`) i jest ich jedynym
   źródłem. Oba używają tych samych `id` dla każdego dynamicznego elementu, a każdy opis ma klucz `data-i18n`.
 - `src/card.js` to logika karty i teksty PL / EN.
-- `test/index.html` renderuje pięć scenariuszy (dwa w rozmiarze telefonu) z fałszywym obiektem `hass`.
+- `test/index.html` renderuje osiem scenariuszy (trzy w rozmiarze telefonu) z fałszywym obiektem `hass`.
   `test/render.py` robi ich zrzuty w Chromium i sprawdza przyciski oraz okno szczegółów. `test/demo.html` +
   `test/demo.py` nagrywają `docs/demo.webp`:
 

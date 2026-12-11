@@ -37,6 +37,9 @@ follow the temperatures.*
   range. Above the scale the aux heaters run: the bar is full and red. Change the scale with `power_max:`.
 - **Operating mode** (optional, esphome-thermia `setting_main_mode`): an icon for the current mode (off, auto, heat
   pump only, heaters only, hot water only). Click it to open the entity and change the mode.
+- **Alarm banner:** while any of the pump's alarm entities is on, a red banner above the drawing lists the active
+  ones (e.g. “Alarm: high pressure · brine flow”) and pulses to draw attention; a click opens the first one. The
+  general `alarm` entity is shown only when no specific alarm is active. Hidden while all are off.
 - **Phones:** on a card narrower than 700 px the card switches to a portrait drawing (heating on top, heat pump in
   the middle, ground loop at the bottom), so the text stays readable. Force either one with `layout:`.
 - **Polish and English**, chosen automatically from the Home Assistant language, or forced with `language:`.
@@ -116,6 +119,7 @@ entities:
   fallback_setpoint: number.thermia_setting_indoor_temp
   room_factor: number.thermia_room_factor
   alarm_indoor_sensor: binary_sensor.thermia_alarm_indoor_sensor
+  alarm: binary_sensor.thermia_alarm           # general alarm; the specific keys (alarm_high_pressure, ...) work the same way
   transmit: switch.thermia_room_sensor_transmission
   power: sensor.heat_pump_power
   mode: select.thermia_operating_mode
@@ -160,6 +164,7 @@ views:
 | `fallback_setpoint` | `setting_indoor_temp` | Pump's own setpoint (r32) |
 | `room_factor` | `setting_room_factor` | Room factor. At 0 the pump does not use the room sensor (it regulates to r32): the chip says "sensor ignored" |
 | `alarm_indoor_sensor` | `alarm_indoor_sensor` | "sensor OK" / "sensor ALARM" |
+| `alarm`, `alarm_high_pressure`, `alarm_low_pressure`, `alarm_motor_breaker`, `alarm_brine_flow`, `alarm_brine_temperature`, `alarm_outdoor_sensor`, `alarm_supply_sensor`, `alarm_return_sensor`, `alarm_hotwater_sensor`, `alarm_phase_order`, `alarm_overheating` | same names | Red banner above the drawing while any is on, listing the active alarms (pulsing); a click opens the first one |
 | `transmit` | `transmit` (thermia_room) – a diagnostic `switch` | Transmission icon next to the alarm chip; while it is off the 303/304 line fades. A click opens the switch |
 | `power` | – (a separate meter, W or kW) | "Power" row with a bar on a 0..`power_max` kW scale; red above it (aux heaters). Hidden when not set |
 | `mode` | `setting_main_mode` – a `select` | Operating mode icon inside the heat pump (landscape) or under the room sensor (portrait). A click opens the select |
@@ -175,8 +180,9 @@ A pump counts as running if its binary sensor is on. Without one, it counts as r
   only when one of its own entities has changed. How often the values change depends on the integration:
   esphome-thermia publishes them every `update_interval`.
 - The spinning icons rotate at 30 frames per second instead of 60. A card with three spinning icons costs about
-  2.5 % of one CPU core in Chromium without GPU acceleration. The animations (also the pipe flow) pause while the card is
-  off screen, and stop completely with the system setting "reduce motion" or with `animation: false`.
+  2.5 % of one CPU core in Chromium without GPU acceleration. The animations (also the pipe flow and the alarm
+  pulse) pause while the card is off screen, and stop completely with the system setting "reduce motion" or with
+  `animation: false`.
 
 ## Development
 
@@ -187,7 +193,7 @@ python3 build.py            # regenerates src/heatpump*.svg and writes dist/ther
 - `src/schematic.py` draws both pictures (landscape `heatpump.svg`, portrait `heatpump-portrait.svg`) and is their
   single source. Both use the same `id` for every dynamic element, and every label has a `data-i18n` key.
 - `src/card.js` is the card logic and the PL / EN texts.
-- `test/index.html` renders five scenarios (two of them phone-sized) with a fake `hass` object. `test/render.py` screenshots them in Chromium
+- `test/index.html` renders eight scenarios (three of them phone-sized) with a fake `hass` object. `test/render.py` screenshots them in Chromium
   and checks the buttons and the more-info dialog. `test/demo.html` + `test/demo.py` record `docs/demo.webp`:
 
   ```sh

@@ -24,6 +24,11 @@ const I18N = {
     sensor_ok: "czujnik OK", sensor_alarm: "ALARM czujnika", sensor_ignored: "czujnik pominięty",
     power: "Pobór mocy", mode: "Tryb pracy", mode_off: "Wyłączona", mode_auto: "Auto",
     mode_heatpump: "Tylko pompa ciepła", mode_heater: "Tylko grzałki", mode_hotwater: "Tylko CWU",
+    alarm: "Alarm", alarm_high_pressure: "wysokie ciśnienie", alarm_low_pressure: "niskie ciśnienie",
+    alarm_motor_breaker: "wyłącznik silnika", alarm_brine_flow: "przepływ DŹ", alarm_brine_temperature: "temperatura DŹ",
+    alarm_outdoor_sensor: "czujnik zewnętrzny", alarm_supply_sensor: "czujnik zasilania (T1)",
+    alarm_return_sensor: "czujnik powrotu (T2)", alarm_hotwater_sensor: "czujnik CWU",
+    alarm_indoor_sensor: "czujnik pokojowy", alarm_phase_order: "kolejność faz", alarm_overheating: "przegrzanie",
   },
   en: {
     outdoor: "Outdoor", heatstop: "heat stop", ground: "Ground loop", brine_pump: "Brine pump", brine_in: "Brine in",
@@ -37,6 +42,11 @@ const I18N = {
     sensor_ok: "sensor OK", sensor_alarm: "sensor ALARM", sensor_ignored: "sensor ignored",
     power: "Power", mode: "Operating mode", mode_off: "Off", mode_auto: "Auto",
     mode_heatpump: "Heat pump only", mode_heater: "Heaters only", mode_hotwater: "Hot water only",
+    alarm: "Alarm", alarm_high_pressure: "high pressure", alarm_low_pressure: "low pressure",
+    alarm_motor_breaker: "motor breaker", alarm_brine_flow: "brine flow", alarm_brine_temperature: "brine temperature",
+    alarm_outdoor_sensor: "outdoor sensor", alarm_supply_sensor: "supply sensor (T1)",
+    alarm_return_sensor: "return sensor (T2)", alarm_hotwater_sensor: "hot water sensor",
+    alarm_indoor_sensor: "indoor sensor", alarm_phase_order: "phase order", alarm_overheating: "overheating",
   },
 };
 
@@ -46,7 +56,15 @@ const ENTITY_KEYS = [
   "aux_3kw", "aux_6kw", "integral", "supply", "return", "supply_target", "supply_pump", "supply_pump_speed",
   "hotwater_production", "hotwater", "room_temperature", "setpoint", "indoor_target", "fallback_setpoint",
   "room_factor", "alarm_indoor_sensor", "transmit", "power", "mode",
+  "alarm", "alarm_high_pressure", "alarm_low_pressure", "alarm_motor_breaker", "alarm_brine_flow",
+  "alarm_brine_temperature", "alarm_outdoor_sensor", "alarm_supply_sensor", "alarm_return_sensor",
+  "alarm_hotwater_sensor", "alarm_phase_order", "alarm_overheating",
 ];
+
+// Alarm entities shown in the banner: the specific ones first, the pump's general alarm last.
+const ALARM_KEYS = ["alarm_high_pressure", "alarm_low_pressure", "alarm_motor_breaker", "alarm_brine_flow",
+  "alarm_brine_temperature", "alarm_outdoor_sensor", "alarm_supply_sensor", "alarm_return_sensor",
+  "alarm_hotwater_sensor", "alarm_indoor_sensor", "alarm_phase_order", "alarm_overheating", "alarm"];
 
 // Visual editor (gives the card the Config / Visibility / Layout tabs in HA). Groups follow the drawing.
 const EDITOR_GROUPS = [
@@ -54,15 +72,17 @@ const EDITOR_GROUPS = [
   ["heat_pump", ["mode", "compressor", "hot_gas", "current", "power", "aux_3kw", "aux_6kw", "integral",
     "supply_target"]],
   ["heating_side", ["supply", "return", "supply_pump", "supply_pump_speed", "hotwater_production", "hotwater"]],
-  ["room", ["room_temperature", "setpoint", "indoor_target", "fallback_setpoint", "room_factor", "alarm_indoor_sensor",
-    "transmit"]],
+  ["room", ["room_temperature", "setpoint", "indoor_target", "fallback_setpoint", "room_factor", "transmit"]],
+  ["alarms", ["alarm", "alarm_high_pressure", "alarm_low_pressure", "alarm_motor_breaker", "alarm_brine_flow",
+    "alarm_brine_temperature", "alarm_outdoor_sensor", "alarm_supply_sensor", "alarm_return_sensor",
+    "alarm_hotwater_sensor", "alarm_indoor_sensor", "alarm_phase_order", "alarm_overheating"]],
 ];
 const BINARY_KEYS = ["brine_pump", "compressor", "aux_3kw", "aux_6kw", "supply_pump", "hotwater_production",
-  "alarm_indoor_sensor", "transmit"];
+  "alarm_indoor_sensor", "transmit", ...ALARM_KEYS];
 const EDITOR_LABELS = {
   pl: {
     title: "Tytuł", language: "Język", layout: "Układ rysunku", entities: "Encje", device: "Urządzenie ESPHome (automatyczny dobór encji)", ground: "Dolne źródło", heat_pump: "Pompa ciepła",
-    heating_side: "CO / CWU", room: "Czujnik pokojowy", outdoor: "Temperatura zewnętrzna",
+    heating_side: "CO / CWU", room: "Czujnik pokojowy", alarms: "Alarms", outdoor: "Temperatura zewnętrzna",
     heatstop: "Stop grzania CO (Heatstop)",
     brine_in: "DŹ wejście", brine_out: "DŹ wyjście", brine_pump: "Pompa DŹ (włączona)",
     brine_pump_speed: "Pompa DŹ (moc %)", compressor: "Sprężarka (włączona)", hot_gas: "Gorący gaz",
@@ -72,13 +92,19 @@ const EDITOR_LABELS = {
     hotwater_production: "Grzanie CWU (zawór 3D)", hotwater: "CWU T3", room_temperature: "Temperatura pokojowa",
     setpoint: "Temperatura zadana (przyciski −/+)", indoor_target: "Zadana aktywna (r03)",
     fallback_setpoint: "Zadana awaryjna (r32)", room_factor: "Waga temp. pokojowej",
-    alarm_indoor_sensor: "Alarm czujnika pokojowego", transmit: "Nadawanie czujnika pokojowego (wyłącznik)",
+    alarm_indoor_sensor: "Alarm: czujnik pokojowy", transmit: "Nadawanie czujnika pokojowego (wyłącznik)",
     power: "Pobór mocy (W / kW)", power_max: "Skala mocy (kW)", mode: "Tryb pracy",
     animation: "Animacje (przepływ, pompy, sprężarka)",
+    alarm: "Alarm ogólny", alarm_high_pressure: "Alarm: wysokie ciśnienie", alarm_low_pressure: "Alarm: niskie ciśnienie",
+    alarm_motor_breaker: "Alarm: wyłącznik silnika", alarm_brine_flow: "Alarm: przepływ DŹ",
+    alarm_brine_temperature: "Alarm: temperatura DŹ", alarm_outdoor_sensor: "Alarm: czujnik zewnętrzny",
+    alarm_supply_sensor: "Alarm: czujnik zasilania (T1)", alarm_return_sensor: "Alarm: czujnik powrotu (T2)",
+    alarm_hotwater_sensor: "Alarm: czujnik CWU", alarm_phase_order: "Alarm: kolejność faz",
+    alarm_overheating: "Alarm: przegrzanie",
   },
   en: {
     title: "Title", language: "Language", layout: "Drawing layout", entities: "Entities", device: "ESPHome device (fills in the entities)", ground: "Ground loop", heat_pump: "Heat pump",
-    heating_side: "Heating / hot water", room: "Room sensor", outdoor: "Outdoor temperature",
+    heating_side: "Heating / hot water", room: "Room sensor", alarms: "Alarms", outdoor: "Outdoor temperature",
     heatstop: "Heating stop (heatstop)",
     brine_in: "Brine in", brine_out: "Brine out", brine_pump: "Brine pump (on/off)",
     brine_pump_speed: "Brine pump (speed %)", compressor: "Compressor (on/off)", hot_gas: "Hot gas",
@@ -88,9 +114,15 @@ const EDITOR_LABELS = {
     hotwater_production: "Hot water production (3-way valve)", hotwater: "Hot water T3",
     room_temperature: "Room temperature", setpoint: "Room setpoint (−/+ buttons)",
     indoor_target: "Active target (r03)", fallback_setpoint: "Fallback setpoint (r32)",
-    room_factor: "Room factor", alarm_indoor_sensor: "Room sensor alarm",
+    room_factor: "Room factor", alarm_indoor_sensor: "Alarm: indoor sensor",
     transmit: "Room sensor transmission (switch)", power: "Power (W / kW)", power_max: "Power scale (kW)",
     mode: "Operating mode", animation: "Animations (flow, pumps, compressor)",
+    alarm: "General alarm", alarm_high_pressure: "Alarm: high pressure", alarm_low_pressure: "Alarm: low pressure",
+    alarm_motor_breaker: "Alarm: motor breaker", alarm_brine_flow: "Alarm: brine flow",
+    alarm_brine_temperature: "Alarm: brine temperature", alarm_outdoor_sensor: "Alarm: outdoor sensor",
+    alarm_supply_sensor: "Alarm: supply sensor (T1)", alarm_return_sensor: "Alarm: return sensor (T2)",
+    alarm_hotwater_sensor: "Alarm: hot water sensor", alarm_phase_order: "Alarm: phase order",
+    alarm_overheating: "Alarm: overheating",
   },
 };
 
@@ -115,6 +147,14 @@ const FW_TO_CARD = {
   temp_hotwater: ["hotwater", 1], temp_indoor_target: ["indoor_target", 1],
   setting_indoor_temp: ["fallback_setpoint", 1], setting_room_factor: ["room_factor", 1],
   alarm_indoor_sensor: ["alarm_indoor_sensor", 1],
+  // every alarm the pump reports (card_map lists them all); the card's keys match the firmware's
+  alarm: ["alarm", 1],
+  alarm_high_pressure: ["alarm_high_pressure", 1], alarm_low_pressure: ["alarm_low_pressure", 1],
+  alarm_motor_breaker: ["alarm_motor_breaker", 1], alarm_brine_flow: ["alarm_brine_flow", 1],
+  alarm_brine_temperature: ["alarm_brine_temperature", 1], alarm_outdoor_sensor: ["alarm_outdoor_sensor", 1],
+  alarm_supply_sensor: ["alarm_supply_sensor", 1], alarm_return_sensor: ["alarm_return_sensor", 1],
+  alarm_hotwater_sensor: ["alarm_hotwater_sensor", 1], alarm_phase_order: ["alarm_phase_order", 1],
+  alarm_overheating: ["alarm_overheating", 1],
   temp_indoor: ["room_temperature", 1],          // what the pump reports ...
   room_temperature: ["room_temperature", 2],     // ... loses to what thermia_room sends
   setpoint: ["setpoint", 2],
@@ -395,10 +435,20 @@ const STYLE = `
   svg .hit:hover { fill: var(--primary-color, #03a9f4); fill-opacity: 0.08; }
   svg #btn-sp-down, svg #btn-sp-up { cursor: pointer; }
   svg.paused .spin, svg.paused .flow { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) { svg .spin, svg .flow { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { svg .spin, svg .flow, #alarm-banner.pulse svg { animation: none; } }
   /* animation: false — nothing moves; the flow patterns stay as a still marking of water / refrigerant */
   svg.still .spin, svg.still .flow { animation: none; }
   svg #btn-sp-down:active circle, svg #btn-sp-up:active circle { fill: #c6dafc; }
+  /* alarm banner: only visible while at least one alarm entity is on; click opens the first active one */
+  #alarm-banner { display: none; align-items: center; gap: 8px; margin: 0 2px 8px; padding: 9px 12px;
+    border-radius: 8px; background: #fce8e6; color: #c5221f; font-size: 14px; font-weight: 500;
+    line-height: 1.35; cursor: pointer; }
+  #alarm-banner.show { display: flex; }
+  #alarm-banner.dark { background: rgba(220, 38, 38, 0.25); color: #f28b82; }
+  #alarm-banner svg { width: 18px; height: 18px; flex: none; fill: currentColor; }
+  #alarm-banner.pulse svg { animation: th-alarm-pulse 1.6s ease-in-out infinite; }
+  #alarm-banner.pulse.paused svg { animation-play-state: paused; }
+  @keyframes th-alarm-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 `;
 
 class ThermiaHeatpumpCard extends HTMLElement {
@@ -473,8 +523,11 @@ class ThermiaHeatpumpCard extends HTMLElement {
     const title = this._config.title ? `<div class="card-title">${this._config.title}</div>` : "";
     this._layout = this._layoutFor(this._width);
     const svg = this._layout === "portrait" ? SVG_PORTRAIT : SVG;
-    this._root.innerHTML = `<style>${STYLE}</style><ha-card>${title}${svg}</ha-card>`;
-    this._svg = this._root.querySelector("svg");
+    this._root.innerHTML = `<style>${STYLE}</style><ha-card>${title}
+      <div id="alarm-banner"><svg viewBox="0 0 24 24"><path d="M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z"/></svg><span id="alarm-text"></span></div>
+      ${svg}</ha-card>`;
+    // the banner carries an icon <svg> of its own, so the drawing is the direct child of <ha-card>
+    this._svg = this._root.querySelector("ha-card > svg");
     this._svg.classList.toggle("portrait", this._layout === "portrait");
     this._svg.classList.toggle("still", this._config.animation === false);
     this._svg.removeAttribute("width");
@@ -484,6 +537,7 @@ class ThermiaHeatpumpCard extends HTMLElement {
     this._lastStates = undefined;
     this._el("btn-sp-down").addEventListener("click", () => this._stepSetpoint(-1));
     this._el("btn-sp-up").addEventListener("click", () => this._stepSetpoint(1));
+    this._root.getElementById("alarm-banner").addEventListener("click", () => this._moreInfo(this._alarmKey));
   }
 
   // `layout: auto` (default): the portrait drawing on narrow cards (phones), the landscape one otherwise.
@@ -510,6 +564,8 @@ class ThermiaHeatpumpCard extends HTMLElement {
       this._observer = new IntersectionObserver((entries) => {
         const visible = entries.some((e) => e.isIntersecting);
         if (this._svg) this._svg.classList.toggle("paused", !visible);
+        const banner = this._root && this._root.getElementById("alarm-banner");
+        if (banner) banner.classList.toggle("paused", !visible);
         if (visible) this._addHitAreas();
       });
       this._observer.observe(this);
@@ -826,6 +882,21 @@ class ThermiaHeatpumpCard extends HTMLElement {
     this._fill("st-room-alarm", alarm ? "#fce8e6" : ignored ? "#fef7e0" : "#e6f4ea");
     this._text("st-room-alarm-text", this._t(alarm ? "sensor_alarm" : ignored ? "sensor_ignored" : "sensor_ok"),
       alarm ? "#c5221f" : ignored ? "#b06000" : "#137333");
+
+    // alarms: the banner above the drawing appears while any alarm entity is on and lists them all;
+    // a click opens the first active one (more-info). No alarm entities configured -> nothing shows.
+    const banner = this._root.getElementById("alarm-banner");
+    const on = ALARM_KEYS.filter((k) => this._on(k) === true);
+    // the general alarm adds nothing while a specific one is listed; on its own it shows as a bare "Alarm"
+    const activeAlarms = on.some((k) => k !== "alarm") ? on.filter((k) => k !== "alarm") : on;
+    banner.classList.toggle("show", activeAlarms.length > 0);
+    banner.classList.toggle("dark", dark);
+    banner.classList.toggle("pulse", this._config.animation !== false);
+    if (activeAlarms.length) {
+      this._alarmKey = activeAlarms[0];
+      this._root.getElementById("alarm-text").textContent =
+        `${this._t("alarm")}: ${activeAlarms.map((k) => this._t(k)).join(" · ")}`;
+    }
   }
 
   _stepSetpoint(dir) {

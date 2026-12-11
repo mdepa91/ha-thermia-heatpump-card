@@ -41,7 +41,20 @@
     fallback_setpoint: "number.fallback", room_factor: "number.room_factor",
     alarm_indoor_sensor: "binary_sensor.room_alarm", transmit: "switch.room_transmit",
     power: "sensor.power", mode: "select.mode",
+    alarm: "binary_sensor.alarm", alarm_high_pressure: "binary_sensor.alarm_hp", alarm_low_pressure: "binary_sensor.alarm_lp",
+    alarm_motor_breaker: "binary_sensor.alarm_breaker", alarm_brine_flow: "binary_sensor.alarm_brine_flow",
+    alarm_brine_temperature: "binary_sensor.alarm_brine_temp", alarm_outdoor_sensor: "binary_sensor.alarm_outdoor",
+    alarm_supply_sensor: "binary_sensor.alarm_supply", alarm_return_sensor: "binary_sensor.alarm_return",
+    alarm_hotwater_sensor: "binary_sensor.alarm_hotwater", alarm_phase_order: "binary_sensor.alarm_phase",
+    alarm_overheating: "binary_sensor.alarm_overheat",
   };
+  // entity id -> scenario key in `v.alarms`
+  const ALARM_ENTS = { "binary_sensor.alarm": "alarm", "binary_sensor.alarm_hp": "hp", "binary_sensor.alarm_lp": "lp",
+    "binary_sensor.alarm_breaker": "breaker", "binary_sensor.alarm_brine_flow": "brine_flow",
+    "binary_sensor.alarm_brine_temp": "brine_temp", "binary_sensor.alarm_outdoor": "outdoor",
+    "binary_sensor.alarm_supply": "supply", "binary_sensor.alarm_return": "return",
+    "binary_sensor.alarm_hotwater": "hotwater", "binary_sensor.alarm_phase": "phase",
+    "binary_sensor.alarm_overheat": "overheat" };
   function states(v) {
     return {
       "sensor.outdoor": E(v.outdoor), "number.heatstop": E(17), "sensor.brine_in": E(v.bi), "sensor.brine_out": E(v.bo),
@@ -58,6 +71,8 @@
       "switch.room_transmit": E(v.alarm ? "off" : "on"),  // the alarm scenarios have transmission switched off
       "sensor.power": E(v.pw, { unit_of_measurement: "W", device_class: "power" }),
       "select.mode": E(v.mode, { options: ["Off", "Auto", "Heatpump only", "Heater only", "Hot water only"] }),
+      ...Object.fromEntries(Object.entries(ALARM_ENTS)
+        .map(([eid, key]) => [eid, E((v.alarms || []).includes(key) ? "on" : "off")])),
     };
   }
   const scenarios = [
@@ -76,6 +91,18 @@
     { id: "pl-idle", theme: "theme-light", lang: "pl",
       v: { outdoor: 12, bi: 8.4, bo: 8.1, bp: 0, bps: 0, comp: 0, hg: 24, cur: 0, a3: 0, int: 0, t1: 24.5,
            t2: 24.1, tgt: 22, sp: 0, sps: 0, dhw: 0, t3: 47, room: 22.1, set: 21.5, alarm: 0, pw: 14, mode: "Off", rf: 0 } },
+    { id: "pl-alarm", theme: "theme-light", lang: "pl",
+      v: { outdoor: -3, bi: 2.1, bo: -1.4, bp: 1, bps: 65, comp: 1, hg: 72, cur: 6.2, a3: 0, int: -120, t1: 38.2,
+           t2: 33.5, tgt: 39, sp: 1, sps: 40, dhw: 0, t3: 48, room: 21.3, set: 21.5, alarm: 0, pw: 1850, mode: "Auto",
+           alarms: ["hp"] } },
+    { id: "en-alarm-dark", theme: "theme-dark", lang: "en",
+      v: { outdoor: -3, bi: 0.4, bo: -2.8, bp: 0, bps: 0, comp: 0, hg: 31, cur: 0, a3: 0, int: 0, t1: 30.2,
+           t2: 28.4, tgt: 39, sp: 1, sps: 0, dhw: 0, t3: 48, room: 21.3, set: 21.5, alarm: 0, pw: 60, mode: "Off",
+           alarms: ["brine_flow", "phase", "alarm"] } },
+    { id: "pl-alarm-phone", theme: "theme-light", lang: "pl", phone: true,
+      v: { outdoor: -3, bi: 2.1, bo: -1.4, bp: 1, bps: 65, comp: 1, hg: 72, cur: 6.2, a3: 0, int: -120, t1: 38.2,
+           t2: 33.5, tgt: 39, sp: 1, sps: 40, dhw: 0, t3: 48, room: 21.3, set: 21.5, alarm: 0, pw: 1850,
+           mode: "Heatpump only", alarms: ["brine_flow", "breaker"] } },
   ];
   window.calls = []; window.moreInfo = [];
   for (const sc of scenarios) {

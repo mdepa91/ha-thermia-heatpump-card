@@ -1,3 +1,4 @@
 test/out-*.png
+test/out-*.gif
 __pycache__/
 test/demo-frames/
