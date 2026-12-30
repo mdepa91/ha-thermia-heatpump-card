@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="888" viewBox="0 0 420 888" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<defs>
+  <style>
+    .pipe{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+    .ref{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+    .lbl{fill:#5f6368;font-size:12px}
+    .val{fill:#202124;font-size:14px;font-weight:bold}
+    .title{fill:#202124;font-size:14px;font-weight:bold}
+    .tag{font-size:11px;font-weight:bold}
+    .sig{fill:none;stroke:#9aa0a6;stroke-width:1.5;stroke-dasharray:5 4}
+    .spin{transform-box:fill-box;transform-origin:center;animation:th-spin 2s steps(60) infinite}
+    .impeller.spin{animation:th-spin 1.6s steps(48) infinite}
+    @keyframes th-spin{to{transform:rotate(360deg)}}
+    .flow{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;display:none}
+    .flow.run{display:inline}
+    .flow.liquid{stroke-opacity:.55;stroke-width:3;stroke-dasharray:10 14;animation:th-flow24 1.4s linear infinite}
+    .flow.liquid.thin{stroke-width:2}
+    .core{fill:none;stroke:#fff;stroke-width:5;pointer-events:none}
+    .flow.gas{stroke-width:4;stroke-dasharray:0 9;animation:th-flow9 .4s linear infinite}
+    .flow.rev{animation-direction:reverse}
+    @keyframes th-flow24{to{stroke-dashoffset:-24}}
+    @keyframes th-flow9{to{stroke-dashoffset:-9}}
+  </style>
+  <pattern id="soil" width="16" height="16" patternUnits="userSpaceOnUse">
+    <rect width="16" height="16" fill="#a47551"/><circle cx="4" cy="5" r="1.4" fill="#8a5f3e"/>
+    <circle cx="12" cy="11" r="1.1" fill="#8a5f3e"/></pattern>
+  <linearGradient id="grad-floor" x1="0" y1="1" x2="0" y2="0">
+    <stop id="grad-floor-in" offset="0" stop-color="#ef9f0c"/>
+    <stop id="grad-floor-out" offset="1" stop-color="#d6b511"/>
+  </linearGradient>
+</defs>
+<rect class="bg" width="420" height="888" fill="#f1f3f4"/>
+<defs><linearGradient id="hpbg" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#e3f0fd"/><stop offset=".48" stop-color="#ffffff"/><stop offset="1" stop-color="#fdebdc"/></linearGradient></defs>
+<path d="M6,254 Q6,240 20,240 H150 Q164,240 164,254 V290 Q164,304 178,304 H382 q14,0 14,14 v445 q0,14 -14,14 H20 q-14,0 -14,-14 Z" fill="url(#hpbg)" stroke="#5f6368" stroke-width="2"/>
+<style>#val-heatstop{font-size:13px}.lbl{font-size:15px}.val{font-size:18px}.title{font-size:16px}.tag{font-size:13px}</style>
+<g transform="translate(-9,-12)">
+<g id="outdoor">
+<circle cx="40" cy="38" r="14" fill="#fbbc04"/>
+<path d="M30,62 a12,12 0 0 1 7,-21 a16,16 0 0 1 29,4 a10,10 0 0 1 2,20 h-34 a9,9 0 0 1 -4,-3 z" fill="#ffffff" stroke="#9aa0a6" stroke-width="1.5"/>
+<text x="84" y="34" class="lbl" data-i18n="outdoor">Zewnętrzna</text>
+<text id="val-outdoor" x="84" y="56" font-size="20" font-weight="bold" style="fill:#1f74e6">-3 °C</text>
+</g>
+<text id="val-heatstop" x="84" y="76" class="lbl" font-size="11"><tspan data-i18n="heatstop">stop CO</tspan> ≥ <tspan id="val-heatstop-temp">17 °C</tspan></text>
+</g>
+<rect class="box" x="5" y="77" width="163" height="151" rx="16" fill="#ffffff" stroke="#9aa0a6" stroke-width="1.5"/>
+<rect id="lcd" x="16" y="87" width="141" height="47" rx="9" fill="#202124"/>
+<g id="ic-room" transform="translate(24,98)" fill="#8ab4f8"><path d="M19 8C20.11 8 21 8.9 21 10V16.76C21.61 17.31 22 18.11 22 19C22 20.66 20.66 22 19 22C17.34 22 16 20.66 16 19C16 18.11 16.39 17.31 17 16.76V10C17 8.9 17.9 8 19 8M19 9C18.45 9 18 9.45 18 10V11H20V10C20 9.45 19.55 9 19 9M12 5.69L7 10.19V18H14.1L14 19L14.1 20H5V12H2L12 3L16.4 6.96C15.89 7.4 15.5 7.97 15.25 8.61L12 5.69Z"/></g>
+<text id="val-room" class="val" x="102" y="120" text-anchor="middle" style="font-size:28px;fill:#8ab4f8">21.3°</text>
+<g id="btn-sp-down"><circle cx="34" cy="167" r="23" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+<text class="val" x="34" y="175" text-anchor="middle" style="font-size:26px;fill:#1a73e8">−</text>
+</g>
+<g id="btn-sp-up"><circle cx="139" cy="167" r="23" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+<text class="val" x="139" y="175" text-anchor="middle" style="font-size:26px;fill:#1a73e8">+</text>
+</g>
+<text id="val-sp-sensor" class="val" x="87" y="173" text-anchor="middle" style="font-size:19px">21.5°</text>
+<rect id="st-room-alarm" x="11" y="196" width="151" height="25" rx="12" fill="#e6f4ea"/>
+<text id="st-room-alarm-text" class="val" x="86" y="214" text-anchor="middle" style="font-size:15px;fill:#137333">czujnik OK</text>
+<g id="mode">
+<circle id="ic-mode-bg" cx="85" cy="269" r="19" fill="#e8f0fe"/>
+<g id="ic-mode" transform="translate(73.6,257.6) scale(0.95)" fill="#1a73e8">
+<path id="ic-mode-off" d="M13,3H11V13H13V3M17.83,5.17L16.41,6.59C18.05,7.91 19,9.9 19,12A7,7 0 0,1 12,19C8.14,19 5,15.88 5,12C5,9.91 5.95,7.91 7.58,6.58L6.17,5.17C2.38,8.39 1.92,14.07 5.14,17.86C8.36,21.64 14.04,22.1 17.83,18.88C19.85,17.17 21,14.65 21,12C21,9.37 19.84,6.87 17.83,5.17Z" display="none"/>
+<path id="ic-mode-auto" d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22C12.4 22 12.7 22 13.1 21.9L15.4 15.3L14.8 14.7C15.5 14 16 13 16 11.9C16 11.2 15.8 10.5 15.4 9.9L17.6 7.7C18.5 9 19 10.4 19 12H20C20.3 12 20.6 12.1 20.8 12.2C20.8 12.2 20.9 12.2 20.9 12.3C21.3 12.5 21.7 12.9 21.9 13.4C22 12.9 22 12.5 22 12C22 6.5 17.5 2 12 2M14 8.6C13.4 8.2 12.7 8 12 8C9.8 8 8 9.8 8 12C8 13.1 8.4 14.1 9.2 14.8L7.1 16.9C5.8 15.7 5 13.9 5 12C5 8.1 8.1 5 12 5C13.6 5 15 5.5 16.2 6.4L14 8.6M20 14H18L14.8 23H16.7L17.4 21H20.6L21.3 23H23.2L20 14M17.8 19.7L19 16L20.2 19.7H17.8Z"/>
+<path id="ic-mode-heatpump" d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M12.75 7.08C13.57 7.2 14.32 7.5 14.95 8L12.75 10.19V7.08M11.25 7.08V10.19L9.05 8C9.68 7.5 10.43 7.2 11.25 7.08M8 9.05L10.19 11.25H7.08C7.2 10.43 7.5 9.68 8 9.05M7.08 12.75H10.19L8 14.95C7.5 14.32 7.2 13.57 7.08 12.75M11.25 16.92C10.43 16.8 9.68 16.5 9.05 16L11.25 13.81V16.92M12 13C11.45 13 11 12.55 11 12S11.45 11 12 11 13 11.45 13 12 12.55 13 12 13M12.75 16.92V13.81L14.95 16C14.32 16.5 13.57 16.8 12.75 16.92M16 14.95L13.81 12.75H16.92C16.8 13.57 16.5 14.32 16 14.95M13.81 11.25L16 9.05C16.5 9.69 16.8 10.44 16.92 11.25H13.81Z" display="none"/>
+<path id="ic-mode-heater" d="M19 17C20.21 17 22 16.2 22 14S20.21 11 19 11H17V9H19C21.2 9 22 7.21 22 6C22 3.8 20.21 3 19 3H17V2H16V3H8V2H7V3H2V5H7V7H5C3.79 7 2 7.8 2 10S3.79 13 5 13H7V15H5C3.79 15 2 15.8 2 18S3.79 21 5 21H7V22H8V21H16V22H17V21H22V19H17V17H19M19 13C19.45 13 20 13.19 20 14S19.45 15 19 15H17V13H19M16 11H8V9H16V11M19 5C19.45 5 20 5.2 20 6C20 6.45 19.81 7 19 7H17V5H19M8 5H16V7H8V5M5 11C4.55 11 4 10.81 4 10S4.55 9 5 9H7V11H5M8 13H16V15H8V13M5 19C4.55 19 4 18.81 4 18S4.55 17 5 17H7V19H5M16 19H8V17H16V19Z" display="none"/>
+<path id="ic-mode-hotwater" d="M8 2C6.89 2 6 2.89 6 4V16C6 17.11 6.89 18 8 18H9V20H6V22H9C10.11 22 11 21.11 11 20V18H13V20C13 21.11 13.89 22 15 22H18V20H15V18H16C17.11 18 18 17.11 18 16V4C18 2.89 17.11 2 16 2H8M12 4.97A2 2 0 0 1 14 6.97A2 2 0 0 1 12 8.97A2 2 0 0 1 10 6.97A2 2 0 0 1 12 4.97M10 14.5H14V16H10V14.5Z" display="none"/>
+<path id="ic-mode-other" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" display="none"/>
+</g>
+<text x="85" y="306" text-anchor="middle" class="lbl" font-size="11" data-i18n="mode">Tryb pracy</text>
+<text id="val-mode" x="85" y="325" text-anchor="middle" class="val" font-size="15">Auto</text>
+</g>
+<g transform="translate(85,333) scale(1.17) translate(-85,0)">
+<g id="activity" transform="translate(85,0)"><rect id="activity-bg" x="-60" width="120" height="24" rx="12" fill="#fff0dc"/>
+<circle id="activity-dot" cx="-48" cy="12" r="3" fill="#994500"/>
+<text id="activity-text" class="val" x="5" y="16" text-anchor="middle" style="font-size:12px">Grzanie CO</text>
+</g>
+</g>
+<g transform="translate(20,712) scale(2.25)" style="color:#1a73e8" color="#1a73e8" opacity="0.18"><g transform="rotate(0 12 12)"><path d="M12,12 V2 M9,4.5 L12,7.5 L15,4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(60 12 12)"><path d="M12,12 V2 M9,4.5 L12,7.5 L15,4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(120 12 12)"><path d="M12,12 V2 M9,4.5 L12,7.5 L15,4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(180 12 12)"><path d="M12,12 V2 M9,4.5 L12,7.5 L15,4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(240 12 12)"><path d="M12,12 V2 M9,4.5 L12,7.5 L15,4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(300 12 12)"><path d="M12,12 V2 M9,4.5 L12,7.5 L15,4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g transform="translate(332,308) scale(2.1666666666666665)" style="color:#e8710a" color="#e8710a" opacity="0.17"><path d="M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10 4.87 12.3 5 14.47C5.06 14.97 5.12 15.47 5.29 15.97C5.43 16.57 5.7 17.17 6 17.7C7.08 19.43 8.95 20.67 10.96 20.92C13.1 21.19 15.39 20.8 17.03 19.32C18.86 17.66 19.5 15 18.56 12.72L18.43 12.46C18.22 12 17.66 11.2 17.66 11.2Z" fill="currentColor"/></g>
+<rect class="box" x="181" y="31" width="104" height="86" rx="8" fill="#ffffff" stroke="#dadce0"/>
+<text x="233" y="23" text-anchor="middle" class="title" data-i18n="heating">CO</text>
+<path id="pipe-floor" fill="none" stroke="url(#grad-floor)" stroke-width="5" stroke-linecap="round" d="M195,108 H264 a8.50,8.50 0 0 0 0,-17.00 H195 a8.50,8.50 0 0 1 0,-17.00 H264 a8.50,8.50 0 0 0 0,-17.00 H195 a8.50,8.50 0 0 1 0,-17.00 H264 H285"/><path id="flow-pipe-floor" class="flow liquid thin run" d="M195,108 H264 a8.50,8.50 0 0 0 0,-17.00 H195 a8.50,8.50 0 0 1 0,-17.00 H264 a8.50,8.50 0 0 0 0,-17.00 H195 a8.50,8.50 0 0 1 0,-17.00 H264 H285"/>
+<path id="pipe-sys-supply" class="pipe" stroke="#ef9f0c" d="M195,158 V108"/><path id="flow-pipe-sys-supply" class="flow liquid run" d="M195,158 V108"/>
+<path id="pipe-sys-return" class="pipe" stroke="#d6b511" d="M285,40 H309 V132 H260 V158"/><path id="flow-pipe-sys-return" class="flow liquid run" d="M285,40 H309 V132 H260 V158"/>
+<path id="pipe-co-supply" class="pipe" stroke="#ef9f0c" d="M180,322 V275 H202 V249"/><path id="flow-pipe-co-supply" class="flow liquid run" d="M180,322 V275 H202 V249"/>
+<path id="pipe-co-return" class="pipe" stroke="#d6b511" d="M279,158 H410 V294"/><path id="flow-pipe-co-return" class="flow liquid run" d="M279,158 H410 V294"/>
+<defs><linearGradient id="buffer-gradient" x1="0" y1="0" x2="0" y2="1"><stop id="buffer-in" offset="0" stop-color="#ef9f0c"/><stop id="buffer-out" offset="1" stop-color="#d6b511"/></linearGradient></defs>
+<g id="buffer"><rect class="box" x="180" y="147" width="102" height="108" rx="12" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
+<rect x="183" y="150" width="96" height="102" rx="9" fill="url(#buffer-gradient)" opacity=".3"/>
+<text id="lbl-buffer" class="val" x="231.0" y="206.0" text-anchor="middle" style="font-size:16px" data-i18n="buffer">Bufor</text>
+<text id="val-buffer" class="val" x="231.0" y="222.0" text-anchor="middle" style="font-size:18px"></text>
+</g>
+<g id="system">
+<g id="system-pump" transform="translate(309,81)"><circle r="19" fill="#ffffff" stroke="#5f6368" stroke-width="2"/><g id="st-system-pump" class="impeller spin" fill="#1a73e8"><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(0)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(90)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(180)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(270)"/><circle r="3" fill="#ffffff" stroke="#5f6368"/></g></g>
+<text class="lbl" x="373" y="58" text-anchor="middle" style="font-size:15px" data-i18n="pump">Pompa</text>
+<text class="lbl" x="373" y="75" text-anchor="middle" style="font-size:15px" data-i18n="system">systemu</text>
+<text id="val-system" class="val" x="373" y="98" text-anchor="middle" style="font-size:18px">ON</text>
+</g>
+<path data-circuit="system" d="M-5,-5 L5,0 L-5,5" transform="translate(195,130) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-circuit="co" d="M-5,-5 L5,0 L-5,5" transform="translate(180,294) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-circuit="co-return" d="M-5,-5 L5,0 L-5,5" transform="translate(410,228) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="pipe-cwu-supply" class="pipe" stroke="#c4c7cc" d="M192,334 H322 V279"/><path id="flow-pipe-cwu-supply" class="flow liquid" d="M192,334 H322 V279"/>
+<path id="pipe-cwu-return" class="pipe" stroke="#c4c7cc" d="M347,279 V294 H410"/><path id="flow-pipe-cwu-return" class="flow liquid" d="M347,279 V294 H410"/>
+<g id="tank">
+<rect class="box" x="302" y="172" width="90" height="107" rx="32" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
+<rect id="fill-tank" x="305" y="175" width="84" height="101" rx="29" fill="#f05c1b" opacity="0.18"/>
+<g id="pipe-cwu-coil" fill="none" stroke="#c4c7cc" stroke-width="3.5" stroke-linecap="round"><path d="M367,228.5 A20,6 0 0 0 327,234.0 M367,239.5 A20,6 0 0 0 327,245.0 M367,250.5 A20,6 0 0 0 327,256.0 M367,261.5 A20,6 0 0 0 327,267.0 " stroke-opacity="0.45"/><path d="M322,279 V217 Q322,223 327,223 M327,223 A20,6 0 0 0 367,228.5 M327,234 A20,6 0 0 0 367,239.5 M327,245 A20,6 0 0 0 367,250.5 M327,256 A20,6 0 0 0 367,261.5 M327,267 L347,274 V279"/></g>
+<text class="val" x="347" y="193" text-anchor="middle" style="font-size:16px" data-i18n="hot_water">CWU</text>
+<text id="val-t3" class="val" x="347" y="213" text-anchor="middle" style="font-size:19px">48 °C</text>
+</g>
+<path id="pipe-return" class="pipe" stroke="#d6b511" d="M410,294 V370 H260 V444"/><path id="flow-pipe-return" class="flow liquid run" d="M410,294 V370 H260 V444"/>
+<path id="pipe-supply" class="pipe" stroke="#ef9f0c" d="M180,444 V346"/><path id="flow-pipe-supply" class="flow liquid run" d="M180,444 V346"/>
+<path data-circuit="internal" d="M-5,-5 L5,0 L-5,5" transform="translate(306,370) rotate(180)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-circuit="dhw" d="M-5,-5 L5,0 L-5,5" transform="translate(292,334) rotate(0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="valve" transform="translate(180,334) rotate(-90)"><path d="M-12,-10 L0,0 L-12,10 Z" fill="#ffffff" stroke="#5f6368" stroke-width="2"/><path id="st-valve-co" d="M12,-10 L0,0 L12,10 Z" fill="#ef9f0c" stroke="#5f6368" stroke-width="2"/><path id="st-valve-cwu" d="M-10,12 L0,0 L10,12 Z" fill="#ffffff" stroke="#5f6368" stroke-width="2"/></g>
+<rect id="st-valve-bg" x="204" y="343" width="60" height="20" rx="10" fill="#fce8e6"/>
+<text id="st-valve" x="234" y="357" text-anchor="middle" class="tag" fill="#c5221f">↑ CO</text>
+<text x="244" y="324" text-anchor="middle" class="lbl" font-size="11" data-i18n="valve">zawór 3D</text>
+<g id="supply-pump" transform="translate(260,395)"><circle r="19" fill="#ffffff" stroke="#5f6368" stroke-width="2"/><g id="st-supply-pump" class="impeller spin" fill="#1a73e8"><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(0)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(90)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(180)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(270)"/><circle r="3" fill="#ffffff" stroke="#5f6368"/></g></g>
+<text x="286" y="391" text-anchor="start" class="lbl" data-i18n="supply_pump">Pompa obiegu</text>
+<text id="val-supply-pwm" x="286" y="409" text-anchor="start" class="val">40 %</text>
+<g id="heater" transform="translate(180,384) rotate(90) translate(-662,-200)"><rect class="box" x="648" y="187" width="28" height="26" rx="5" fill="#ffffff" stroke="#5f6368" stroke-width="1.8"/><path id="st-heater-coil" d="M651,200 l3,-7 l3.5,14 l3.5,-14 l3.5,14 l3.5,-14 l3,7" fill="none" stroke="#9aa0a6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text id="val-aux" x="153" y="389" text-anchor="end" class="tag" font-size="12" style="fill:#80868b">0 kW</text>
+<text id="val-t1" class="val" x="189" y="416" text-anchor="start" style="font-size:16px">↑38.2°</text>
+<text id="val-t2" class="val" x="251" y="437" text-anchor="end" style="font-size:16px">33.5°↓</text>
+<path id="ref-suction" class="ref" stroke="#2563eb" d="M290,693 H370 V605"/><path id="core-ref-suction" class="core" d="M290,693 H370 V605"/><path id="flow-ref-suction" class="flow gas run" d="M290,693 H370 V605" style="stroke:#2563eb"/>
+<path id="ref-discharge" class="ref" stroke="#dc2626" d="M370,557 V469 H290"/><path id="core-ref-discharge" class="core" d="M370,557 V469 H290"/><path id="flow-ref-discharge" class="flow gas run" d="M370,557 V469 H290" style="stroke:#dc2626"/>
+<path id="ref-liquid" class="ref" stroke="#d6b511" d="M150,469 H40 V565"/><path id="core-ref-liquid" class="core" d="M150,469 H40 V565"/><path id="flow-ref-liquid" class="flow gas run" d="M150,469 H40 V565" style="stroke:#d6b511"/>
+<path id="ref-expanded" class="ref" stroke="#2563eb" d="M40,597 V693 H150"/><path id="core-ref-expanded" class="core" d="M40,597 V693 H150"/><path id="flow-ref-expanded" class="flow gas run" d="M40,597 V693 H150" style="stroke:#2563eb"/>
+<path data-ref="ref-suction" d="M-7,-9 L9,0 L-7,9 Z" transform="translate(330,693) rotate(0)" fill="#2563eb" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+<path data-ref="ref-suction" d="M-7,-9 L9,0 L-7,9 Z" transform="translate(370,633) rotate(-90)" fill="#2563eb" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+<path data-ref="ref-discharge" d="M-7,-9 L9,0 L-7,9 Z" transform="translate(370,529) rotate(-90)" fill="#dc2626" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+<path data-ref="ref-discharge" d="M-7,-9 L9,0 L-7,9 Z" transform="translate(330,469) rotate(180)" fill="#dc2626" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+<path data-ref="ref-liquid" d="M-7,-9 L9,0 L-7,9 Z" transform="translate(110,469) rotate(180)" fill="#d6b511" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+<path data-ref="ref-liquid" d="M-7,-9 L9,0 L-7,9 Z" transform="translate(40,529) rotate(90)" fill="#d6b511" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+<path data-ref="ref-expanded" d="M-7,-9 L9,0 L-7,9 Z" transform="translate(40,633) rotate(90)" fill="#2563eb" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+<path data-ref="ref-expanded" d="M-7,-9 L9,0 L-7,9 Z" transform="translate(110,693) rotate(0)" fill="#2563eb" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+<g transform="translate(220,693) rotate(-90) translate(-350,-240)">
+<rect id="evaporator" x="325" y="170" width="50" height="140" rx="10" fill="#0f9edb" fill-opacity="0.25" stroke="#5f6368" stroke-width="1.5"/>
+<path id="coil-evaporator" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325" fill="none" stroke="#0f9edb" stroke-width="4" stroke-linejoin="round"/><path id="flow-coil-evaporator" class="flow liquid thin run" d="M325,200 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H345 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H358 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H325"/>
+</g>
+<g transform="translate(220,469) rotate(-90) translate(-590,-240)">
+<rect id="condenser" x="565" y="170" width="50" height="140" rx="10" fill="#ef9f0c" fill-opacity="0.25" stroke="#5f6368" stroke-width="1.5"/>
+<path id="coil-condenser" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615" fill="none" stroke="#ef9f0c" stroke-width="4" stroke-linejoin="round"/><path id="flow-coil-condenser" class="flow liquid thin rev run" d="M615,200 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H595 a13.333333333333334,13.333333333333334 0 0 1 0,26.67 H582 a13.333333333333334,13.333333333333334 0 0 0 0,26.67 H615"/>
+</g>
+<text x="24" y="581" transform="rotate(-90,24,581)" text-anchor="middle" class="lbl" style="font-size:13px" data-i18n="expansion_valve">zawór rozprężny</text>
+<text class="lbl" x="144" y="514" text-anchor="middle" style="font-size:14px" data-i18n="condenser">skraplacz</text>
+<text class="lbl" x="220" y="662" text-anchor="middle" style="font-size:14px" data-i18n="evaporator">parownik</text>
+<g id="compressor" transform="translate(370,581)"><circle id="st-compressor-disc" r="24" fill="#7cb342" stroke="#ffffff" stroke-width="3"/><g id="compressor-fan" class="fan spin" fill="#ffffff"><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(0)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(45)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(90)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(135)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(180)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(225)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(270)"/><path d="M0,0 C3,-6 9,-12 4,-18 C0,-12 -3,-6 0,0 Z" transform="rotate(315)"/><circle r="3.5" fill="#ffffff"/></g></g>
+<g id="expansion-valve" transform="translate(40,581) rotate(90)"><rect x="-16" y="-9" width="32" height="18" rx="4" fill="#e8eaed" stroke="#5f6368" stroke-width="1.5"/><path d="M-9,-9 V9 M9,-9 V9" stroke="#9aa0a6"/></g>
+<text id="st-compressor" class="val" x="260" y="514" text-anchor="middle" style="font-size:14px;fill:#137333">SPRĘŻARKA ON</text>
+<text id="val-hot-gas" x="331" y="459" text-anchor="middle" class="val" style="fill:#dc2626">72 °C</text>
+<rect class="box" id="target-panel" x="62" y="522" width="280" height="124" rx="12" fill="#ffffff" fill-opacity=".92" stroke="#dadce0"/>
+<path d="M150,531 v50 M236,531 v50" stroke="#dadce0"/>
+<text class="lbl" x="106" y="542" text-anchor="middle" style="font-size:15px" data-i18n="integral">Integral</text>
+<text id="val-integral" class="val" x="106" y="564" text-anchor="middle" style="font-size:21px">-120</text>
+<text class="lbl" x="106" y="582" text-anchor="middle" style="font-size:14px">°C·min</text>
+<text class="lbl" x="193" y="542" text-anchor="middle" style="font-size:15px" data-i18n="supply">Zasilanie</text>
+<text id="val-target-now" class="val" x="193" y="564" text-anchor="middle" style="font-size:21px">38.2</text>
+<text class="lbl" x="193" y="582" text-anchor="middle" style="font-size:14px">°C (T1)</text>
+<text class="lbl" x="290" y="542" text-anchor="middle" style="font-size:15px" data-i18n="target">Zadana CO</text>
+<text id="val-target" class="val" x="290" y="564" text-anchor="middle" style="font-size:21px">39.0</text>
+<text class="lbl" x="290" y="582" text-anchor="middle" style="font-size:14px">°C</text>
+<circle id="comparison-bg" cx="236" cy="558" r="11" fill="#ffffff"/>
+<text id="comparison" class="val" x="236" y="564" text-anchor="middle" style="font-size:20px;fill:#c65900">»</text>
+<path id="metrics-rule" d="M70,590 h264" stroke="#dadce0"/>
+<path id="power-rule" d="M182,598 v40" stroke="#dadce0"/>
+<g id="row-current">
+<g transform="translate(70,607) scale(0.875)" style="color:#1a73e8" color="#1a73e8" opacity="1"><path d="M2,12 C5,2 9,2 12,12 S19,22 22,12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></g>
+<text class="lbl" x="131" y="611" text-anchor="middle" style="font-size:15px" data-i18n="current">Prąd</text>
+<text id="val-current" class="val" x="131" y="634" text-anchor="middle" style="font-size:19px">6.2 A</text>
+</g><g id="row-power">
+<g transform="translate(190,607) scale(0.875)" style="color:#1a73e8" color="#1a73e8" opacity="1"><path d="M7,2V13H10V22L17,10H13L17,2H7Z" fill="currentColor"/></g>
+<text id="lbl-power" class="lbl" x="270" y="608" text-anchor="middle" style="font-size:15px" data-i18n="power">Pobór mocy</text>
+<text id="val-power" class="val" x="270" y="629" text-anchor="middle" style="font-size:19px">1.85 kW</text>
+<rect id="power-track" x="218" y="635" width="104" height="6" rx="3" fill="#dadce0"/>
+<rect id="power-bar" x="218" y="635" width="64.1" height="6" rx="3" fill="#1a73e8"/>
+</g>
+<rect x="10" y="833" width="400" height="45" rx="6" fill="url(#soil)"/>
+<rect x="10" y="827" width="400" height="8" fill="#34a853"/>
+<text x="284" y="859" class="title" style="fill:#ffffff" data-i18n="ground">Dolne źródło</text>
+<path id="pipe-borehole-up" class="pipe" stroke="#0f9edb" d="M260,852 Q220,876 180,852 V833"/><path id="flow-pipe-borehole-up" class="flow liquid run" d="M260,852 Q220,876 180,852 V833"/>
+<path id="pipe-borehole-down" class="pipe" stroke="#1a81e3" d="M260,833 V852"/><path id="flow-pipe-borehole-down" class="flow liquid run" d="M260,833 V852"/>
+<path id="pipe-brine-in" class="pipe" stroke="#0f9edb" d="M180,833 V718"/><path id="flow-pipe-brine-in" class="flow liquid run" d="M180,833 V718"/>
+<path id="pipe-brine-out" class="pipe" stroke="#1a81e3" d="M260,718 V833"/><path id="flow-pipe-brine-out" class="flow liquid run" d="M260,718 V833"/>
+<path data-circuit="brine-in" d="M-5,-5 L5,0 L-5,5" transform="translate(180,843) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-circuit="brine-out" d="M-5,-5 L5,0 L-5,5" transform="translate(260,843) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-circuit="brine-in" d="M-5,-5 L5,0 L-5,5" transform="translate(180,799) rotate(-90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-circuit="brine-out" d="M-5,-5 L5,0 L-5,5" transform="translate(260,752) rotate(90)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="brine-pump" transform="translate(180,752)"><circle r="19" fill="#ffffff" stroke="#5f6368" stroke-width="2"/><g id="st-brine-pump" class="impeller spin" fill="#1a73e8"><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(0)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(90)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(180)"/><path d="M0,0 C6,-2 10,-8 9,-14 C4,-12 1,-6 0,0 Z" transform="rotate(270)"/><circle r="3" fill="#ffffff" stroke="#5f6368"/></g></g>
+<text x="154" y="748" text-anchor="end" class="lbl" data-i18n="brine_pump">Pompa DŹ</text>
+<text id="val-brine-pwm" x="154" y="766" text-anchor="end" class="val">65 %</text>
+<text x="154" y="796" text-anchor="end" class="lbl" data-i18n="brine_in">DŹ wejście</text>
+<text id="val-brine-in" x="154" y="815" text-anchor="end" class="val" style="fill:#006a99">2.1 °C</text>
+<text x="280" y="796" class="lbl" data-i18n="brine_out">DŹ wyjście</text>
+<text id="val-brine-out" x="280" y="815" class="val" style="fill:#075fa9">-1.4 °C</text>
+</svg>

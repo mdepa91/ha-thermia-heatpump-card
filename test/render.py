@@ -1,5 +1,5 @@
 """Render test/index.html in Chromium, screenshot each scenario and exercise the buttons.
-docker run --rm -v $PWD:/w -w /w mcr.microsoft.com/playwright/python:v1.58.0-jammy python3 test/render.py
+docker run --rm -v $PWD:/w -w /w mcr.microsoft.com/playwright/python:v1.58.0-jammy sh -c "pip install -q playwright==1.58.0 && python3 test/render.py"
 """
 import json
 from playwright.sync_api import sync_playwright
@@ -27,7 +27,8 @@ with sync_playwright() as p:
                   " b.dispatchEvent(new MouseEvent('click')); b.dispatchEvent(new MouseEvent('click')); }")
     shown = card.evaluate("c => c.shadowRoot.getElementById('val-sp-sensor').textContent")
     page.wait_for_timeout(900)
-    card.evaluate("c => c.shadowRoot.getElementById('val-t1').dispatchEvent(new MouseEvent('click'))")
+    card.locator('.hit[data-entity="supply"]').first.click()
+    assert page.evaluate("window.moreInfo") == ["sensor.t1"]
     # layout follows the card width: narrow -> portrait; widening the phone card switches to landscape and back
     layout = lambda sel: page.locator(sel).evaluate("c => c._layout + ' ' + c.shadowRoot.querySelectorAll('#val-t1').length")
     layouts = {"wide": layout("#pl-heating thermia-heatpump-card"), "phone": layout("#pl-phone thermia-heatpump-card")}

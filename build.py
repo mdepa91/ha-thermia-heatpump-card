@@ -20,6 +20,8 @@ def embed(name):
 
 js = (ROOT / "src" / "card.js").read_text()
 js = js.replace("__SVG_PORTRAIT__", embed("heatpump-portrait.svg")).replace("__SVG__", embed("heatpump.svg"))
+js = js.replace("__SVG_BUFFER__", embed("heatpump-buffer.svg"))
+js = js.replace("__SVG_PORTRAIT_BUFFER__", embed("heatpump-portrait-buffer.svg"))
 js = js.replace("__VERSION__", version)
 out = ROOT / "dist" / "thermia-heatpump-card.js"
 out.write_text(js)

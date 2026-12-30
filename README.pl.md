@@ -32,7 +32,7 @@ temperaturami.*
 - **Temperatura zadana:** przyciski − / + zmieniają temperaturę zadaną w pokoju. Kilka szybkich kliknięć idzie jako
   jedno wywołanie `number.set_value`.
 - **Kliknięcie wartości, jej opisu albo ikony** otwiera okno szczegółów encji.
-- **Grzałki** są narysowane na zasilaniu przed pompą CO, z łączną mocą włączonych stopni (0 / 3 / 6 / 9 kW).
+- **Grzałki** są narysowane na zasilaniu przed zaworem trójdrogowym, z łączną mocą włączonych stopni (0 / 3 / 6 / 9 kW).
 - **Pobór mocy** (opcjonalnie, dowolny czujnik W / kW, np. licznik energii): pasek w skali 0–3 kW, czyli zakresie
   sprężarki. Powyżej skali pracują grzałki: pasek jest pełny i czerwony. Skalę zmienia się przez `power_max:`.
 - **Tryb pracy** (opcjonalnie, `setting_main_mode` z esphome-thermia): ikona bieżącego trybu (wyłączona, auto, tylko
@@ -49,7 +49,7 @@ temperaturami.*
   publikowanej przez esphome-thermia / esphome-thermia-room, a w razie potrzeby ze słów kluczowych w nazwach encji
   (PL / EN).
 - **Edytor wizualny:** listy encji pogrupowane jak na rysunku i ograniczone do wybranego urządzenia (poza `power`,
-  który zwykle pochodzi z osobnego licznika). Otwarcie edytora uzupełnia encje, które urządzenie ma, a konfiguracja
+  `system_pump` i `buffer_temperature`). Otwarcie edytora uzupełnia encje, które urządzenie ma, a konfiguracja
   karty jeszcze nie (np. po aktualizacji, która dodała nowe klucze). Edytor daje też karcie zakładkę *Układ*
   w widokach Sekcje (pełna szerokość, wysokość).
 
@@ -94,6 +94,7 @@ title: Pompa ciepła         # opcjonalnie
 language: pl               # opcjonalnie: pl | en, domyślnie język Home Assistanta
 layout: auto               # opcjonalnie: auto | landscape | portrait, domyślnie auto (pionowy poniżej 700 px)
 power_max: 3               # opcjonalnie: skala paska mocy w kW, domyślnie 3
+show_buffer: false         # bufor i dodatkowa pompa obiegowa
 animation: true            # opcjonalnie: false wyłącza wszystkie animacje (przepływ, pompy, sprężarka), domyślnie true
 entities:
   outdoor: sensor.thermia_temp_outdoor
@@ -113,6 +114,8 @@ entities:
   supply_target: sensor.thermia_supply_target
   supply_pump: binary_sensor.thermia_supply_pump
   supply_pump_speed: sensor.thermia_supply_pump_speed
+  # system_pump: binary_sensor.heating_system_pump
+  # buffer_temperature: sensor.heating_buffer_temperature
   hotwater_production: binary_sensor.thermia_hotwater_production
   hotwater: sensor.thermia_hotwater_t3
   room_temperature: number.thermia_room_temperature
@@ -129,9 +132,9 @@ entities:
 
 Każdy klucz jest opcjonalny. Brakująca lub niedostępna encja pokazuje `—`.
 
-**Rozmiar:** rysunek poziomy zachowuje proporcje (ok. 990 × 600), więc jego wysokość wynika z szerokości, jaką
+**Rozmiar:** rysunek poziomy zachowuje proporcje (ok. 990 × 562), więc jego wysokość wynika z szerokości, jaką
 dashboard daje karcie. Karta prosi o pełną szerokość swojej sekcji, ale w widoku *Sekcje* sekcja jest domyślnie wąską
-kolumną, a karta węższa niż 700 px pokazuje rysunek pionowy (420 × 1105, najwyżej 520 px szerokości). Żeby dostać
+kolumną, a karta węższa niż 700 px pokazuje rysunek pionowy (420 × 828 lub 420 × 888 z buforem, najwyżej 520 px szerokości). Żeby dostać
 rysunek poziomy, poszerz sekcję przez `column_span` albo umieść kartę w widoku *Panel*:
 
 ```yaml
@@ -155,9 +158,11 @@ views:
 | `compressor` | `compressor` | Sprężarka (obraca się, gdy pracuje) |
 | `hot_gas`, `current` | `temp_hot_gas`, `current` | Gorący gaz nad rurą tłoczną; wiersz „Prąd” w panelu pod sprężarką, ukryty, gdy nie ustawiono |
 | `aux_3kw`, `aux_6kw` | `aux_3kw`, `aux_6kw` | Grzałka na zasilaniu, łączna moc w kW nad nią |
-| `integral` | `integral` | Integral (czerwony, gdy ujemny) |
-| `supply`, `return`, `supply_target` | `temp_supply`, `temp_return`, `temp_supply_target` | T1, T2, zasilanie zadane (z bieżącym T1 w nawiasie) |
-| `supply_pump`, `supply_pump_speed` | `supply_pump`, `supply_pump_speed` | Pompa CO (wł./wył., %) |
+| `integral` | `integral` | Integral (°C·min) |
+| `supply`, `return`, `supply_target` | `temp_supply`, `temp_return`, `temp_supply_target` | T1 ↑, T2 ↓ i zadana CO, wyszarzona podczas grzania CWU |
+| `supply_pump`, `supply_pump_speed` | `supply_pump`, `supply_pump_speed` | Wewnętrzna pompa obiegu (obroty, awaryjnie wł./wył.) |
+| `system_pump` | Ręcznie wybrana encja binarna | Stan pompy między buforem a domem |
+| `buffer_temperature` | Opcjonalny czujnik temperatury w °C | Temperatura bufora przy `show_buffer: true` |
 | `hotwater_production` | `hotwater_production` | Zawór trójdrogowy: wł. = CWU, wył. = CO |
 | `hotwater` | `temp_hotwater` | T3 w zasobniku |
 | `room_temperature` | `room_temperature` (thermia_room) albo `temp_indoor` | Wyświetlacz czujnika pokojowego |
@@ -174,7 +179,24 @@ views:
 Gdy pompa nie korzysta z czujnika pokojowego (alarm, waga 0 albo wyłączone nadawanie), wyświetlacz i temperatura
 zadana blakną, a wyróżniona jest awaryjna wartość zadana (r32), czyli ta, której pompa faktycznie używa.
 
-Pompa jest uznawana za pracującą, jeśli jej binary sensor jest włączony. Bez niego – gdy jej moc jest większa od 0.
+### Pompy obiegowe i bufor
+
+Dla pompy obiegu i pompy DŹ pierwszeństwo ma odczyt obrotów, także 0%. Karta korzysta z sygnału
+wł./wył. przy braku odczytu lub niedostępności encji obrotów. Przykładowo 67% podczas grzania CWU
+wystarcza do pokazania pracującej pompy i aktywnego obiegu zasobnika, nawet jeśli `supply_pump` jest wyłączony.
+
+Zaznacz **Pokaż bufor i dodatkową pompę obiegową** w edytorze karty albo ustaw `show_buffer: true`
+na głównym poziomie YAML. W sekcji **Encje → CO / CWU** wybierz ręcznie sygnał `system_pump`
+i opcjonalnie `buffer_temperature`. Bez sygnału pompy karta pokazuje „—” i szary obieg domowy.
+Odznaczenie opcji ukrywa oba elementy i zachowuje przypisania. Jeśli pominiesz `show_buffer`,
+widok z buforem włączy się tylko przy przypisanej encji `system_pump`.
+
+Gdy przypiszesz sygnał pompy systemu, obieg domowy działa niezależnie od sprężarki
+i pozycji zaworu CWU. Bez odczytu temperatury bufora jego kolor przechodzi od T1 do T2.
+Gdy brakuje osobnych czujników obiegu domowego, kolory jego rur są orientacyjne.
+
+Na telefonie rozwiń **Legenda i szczegóły**, żeby zobaczyć skalę kolorów, nastawy pokojowe, wagę i stan nadawania.
+Karta określa bieżącą czynność na podstawie sygnału CWU, sprężarki, grzałek i pomp. Ikona trybu pokazuje ustawienie sterownika.
 
 ## Wydajność
 
@@ -192,8 +214,9 @@ Pompa jest uznawana za pracującą, jeśli jej binary sensor jest włączony. Be
 python3 build.py            # generuje src/heatpump*.svg i zapisuje dist/thermia-heatpump-card.js
 ```
 
-- `src/schematic.py` rysuje oba obrazki (poziomy `heatpump.svg`, pionowy `heatpump-portrait.svg`) i jest ich jedynym
-  źródłem. Oba używają tych samych `id` dla każdego dynamicznego elementu, a każdy opis ma klucz `data-i18n`.
+- `src/landscape.py` i `src/portrait.py` definiują układy. Wspólne elementy SVG są w `src/components.py`.
+  `src/schematic.py` generuje każdy układ z buforem i bez niego. Nie edytuj wygenerowanych SVG ręcznie.
+- `test/circuits.py` sprawdza obiegi, kliknięcia i opcjonalne encje. Uruchom go tak jak `test/render.py`.
 - `src/card.js` to logika karty i teksty PL / EN.
 - `test/index.html` renderuje osiem scenariuszy (trzy w rozmiarze telefonu) z fałszywym obiektem `hass`.
   `test/render.py` robi ich zrzuty w Chromium i sprawdza przyciski oraz okno szczegółów. `test/demo.html` +

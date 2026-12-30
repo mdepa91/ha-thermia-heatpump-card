@@ -1,10 +1,12 @@
 /*
  * Thermia heat pump card for Home Assistant.
  * Draws the heat pump (ground loop, refrigerant circuit, heating/DHW side, room sensor) and colours pipes by
- * temperature. Source: src/card.js + src/heatpump.svg, built into dist/ by build.py.
+ * temperature. Source: src/card.js + generated SVGs, built into dist/ by build.py.
  */
 
 const CARD_VERSION = "__VERSION__";
+const SVG_BUFFER = `__SVG_BUFFER__`;
+const SVG_PORTRAIT_BUFFER = `__SVG_PORTRAIT_BUFFER__`;
 const SVG = `__SVG__`;
 const SVG_PORTRAIT = `__SVG_PORTRAIT__`;
 // Below this card width (px) the portrait drawing is used (layout: auto).
@@ -13,10 +15,14 @@ const LAYOUTS = ["auto", "landscape", "portrait"];
 
 const I18N = {
   pl: {
+    short_mode: "Tryb pracy", short_heatpump: "Tylko PC", short_hotwater: "Tylko CWU", short_heater: "Grzałki",
+    supply: "Zasilanie", target: "Zadana CO", system_pump: "Pompa systemu", buffer: "Bufor", pump: "Pompa", system: "systemu",
+    running_co: "Grzanie CO", running_dhw: "Grzanie CWU", circulating: "Obieg z bufora", idle: "Postój", circulation: "Obieg",
+    details: "Legenda i szczegóły", pipes: "T1 ↑ zasilanie · T2 ↓ powrót · T3 CWU", transmit: "Nadawanie",
     outdoor: "Zewnętrzna", heatstop: "stop CO", ground: "Dolne źródło", brine_pump: "Pompa DŹ", brine_in: "DŹ wejście",
     brine_out: "DŹ wyjście", heat_pump: "Pompa ciepła", evaporator: "parownik", condenser: "skraplacz",
     expansion_valve: "zawór rozprężny", hot_gas: "Gorący gaz", current: "Prąd", integral: "Integral",
-    supply_target: "Zasilanie zadana", aux_heaters: "grzałki", supply_pump: "Pompa CO", valve: "zawór 3D",
+    supply_target: "Zasilanie zadana", aux_heaters: "grzałki", supply_pump: "Pompa obiegu", valve: "zawór 3D",
     heating: "CO", hot_water: "CWU", setpoint: "zadana", room_temp: "Temperatura w pokoju",
     setpoint_hint: "Temperatura zadana", transmit_hint: "Nadawanie do pompy (303/304)", active_target: "Aktywna (r03)",
     fallback_target: "Awaryjna (r32)", room_factor: "Waga temp. pok.", legend: "Kolor = temperatura",
@@ -31,10 +37,14 @@ const I18N = {
     alarm_indoor_sensor: "czujnik pokojowy", alarm_phase_order: "kolejność faz", alarm_overheating: "przegrzanie",
   },
   en: {
+    short_mode: "Mode", short_heatpump: "HP only", short_hotwater: "DHW only", short_heater: "Heaters",
+    supply: "Supply", target: "Heat target", system_pump: "System pump", buffer: "Buffer", pump: "System", system: "pump",
+    running_co: "Heating", running_dhw: "Heating DHW", circulating: "Buffer flow", idle: "Idle", circulation: "Circulation",
+    details: "Legend and details", pipes: "T1 ↑ supply · T2 ↓ return · T3 DHW", transmit: "Transmission",
     outdoor: "Outdoor", heatstop: "heat stop", ground: "Ground loop", brine_pump: "Brine pump", brine_in: "Brine in",
     brine_out: "Brine out", heat_pump: "Heat pump", evaporator: "evaporator", condenser: "condenser",
     expansion_valve: "expansion valve", hot_gas: "Hot gas", current: "Current", integral: "Integral",
-    supply_target: "Supply target", aux_heaters: "aux heaters", supply_pump: "Heating pump", valve: "3-way valve",
+    supply_target: "Supply target", aux_heaters: "aux heaters", supply_pump: "Circ. pump", valve: "3-way valve",
     heating: "Heating", hot_water: "DHW", setpoint: "setpoint", room_temp: "Room temperature",
     setpoint_hint: "Room setpoint", transmit_hint: "Sending to the pump (303/304)", active_target: "Active (r03)",
     fallback_target: "Fallback (r32)", room_factor: "Room factor", legend: "Colour = temperature",
@@ -54,7 +64,7 @@ const I18N = {
 const ENTITY_KEYS = [
   "outdoor", "heatstop", "brine_in", "brine_out", "brine_pump", "brine_pump_speed", "compressor", "hot_gas", "current",
   "aux_3kw", "aux_6kw", "integral", "supply", "return", "supply_target", "supply_pump", "supply_pump_speed",
-  "hotwater_production", "hotwater", "room_temperature", "setpoint", "indoor_target", "fallback_setpoint",
+  "system_pump", "buffer_temperature", "hotwater_production", "hotwater", "room_temperature", "setpoint", "indoor_target", "fallback_setpoint",
   "room_factor", "alarm_indoor_sensor", "transmit", "power", "mode",
   "alarm", "alarm_high_pressure", "alarm_low_pressure", "alarm_motor_breaker", "alarm_brine_flow",
   "alarm_brine_temperature", "alarm_outdoor_sensor", "alarm_supply_sensor", "alarm_return_sensor",
@@ -71,13 +81,13 @@ const EDITOR_GROUPS = [
   ["ground", ["outdoor", "heatstop", "brine_in", "brine_out", "brine_pump", "brine_pump_speed"]],
   ["heat_pump", ["mode", "compressor", "hot_gas", "current", "power", "aux_3kw", "aux_6kw", "integral",
     "supply_target"]],
-  ["heating_side", ["supply", "return", "supply_pump", "supply_pump_speed", "hotwater_production", "hotwater"]],
+  ["heating_side", ["supply", "return", "supply_pump", "supply_pump_speed", "system_pump", "buffer_temperature", "hotwater_production", "hotwater"]],
   ["room", ["room_temperature", "setpoint", "indoor_target", "fallback_setpoint", "room_factor", "transmit"]],
   ["alarms", ["alarm", "alarm_high_pressure", "alarm_low_pressure", "alarm_motor_breaker", "alarm_brine_flow",
     "alarm_brine_temperature", "alarm_outdoor_sensor", "alarm_supply_sensor", "alarm_return_sensor",
     "alarm_hotwater_sensor", "alarm_indoor_sensor", "alarm_phase_order", "alarm_overheating"]],
 ];
-const BINARY_KEYS = ["brine_pump", "compressor", "aux_3kw", "aux_6kw", "supply_pump", "hotwater_production",
+const BINARY_KEYS = ["system_pump", "brine_pump", "compressor", "aux_3kw", "aux_6kw", "supply_pump", "hotwater_production",
   "alarm_indoor_sensor", "transmit", ...ALARM_KEYS];
 const EDITOR_LABELS = {
   pl: {
@@ -87,8 +97,10 @@ const EDITOR_LABELS = {
     brine_in: "DŹ wejście", brine_out: "DŹ wyjście", brine_pump: "Pompa DŹ (włączona)",
     brine_pump_speed: "Pompa DŹ (moc %)", compressor: "Sprężarka (włączona)", hot_gas: "Gorący gaz",
     current: "Prąd", aux_3kw: "Grzałka 3 kW", aux_6kw: "Grzałka 6 kW", integral: "Integral",
+    show_buffer: "Pokaż bufor i dodatkową pompę obiegową",
+    system_pump: "Pompa systemu (wł./wył.)", buffer_temperature: "Temperatura bufora",
     supply_target: "Zasilanie zadana", supply: "Zasilanie T1", return: "Powrót T2",
-    supply_pump: "Pompa CO (włączona)", supply_pump_speed: "Pompa CO (moc %)",
+    supply_pump: "Pompa obiegu (sygnał zapasowy)", supply_pump_speed: "Pompa obiegu (obroty %)",
     hotwater_production: "Grzanie CWU (zawór 3D)", hotwater: "CWU T3", room_temperature: "Temperatura pokojowa",
     setpoint: "Temperatura zadana (przyciski −/+)", indoor_target: "Zadana aktywna (r03)",
     fallback_setpoint: "Zadana awaryjna (r32)", room_factor: "Waga temp. pokojowej",
@@ -109,8 +121,10 @@ const EDITOR_LABELS = {
     brine_in: "Brine in", brine_out: "Brine out", brine_pump: "Brine pump (on/off)",
     brine_pump_speed: "Brine pump (speed %)", compressor: "Compressor (on/off)", hot_gas: "Hot gas",
     current: "Current", aux_3kw: "Aux heater 3 kW", aux_6kw: "Aux heater 6 kW", integral: "Integral",
+    show_buffer: "Show buffer tank and additional circulation pump",
+    system_pump: "System pump (on/off)", buffer_temperature: "Buffer temperature",
     supply_target: "Supply target", supply: "Supply T1", return: "Return T2",
-    supply_pump: "Heating pump (on/off)", supply_pump_speed: "Heating pump (speed %)",
+    supply_pump: "Circulation pump (on/off fallback)", supply_pump_speed: "Circulation pump (speed %)",
     hotwater_production: "Hot water production (3-way valve)", hotwater: "Hot water T3",
     room_temperature: "Room temperature", setpoint: "Room setpoint (−/+ buttons)",
     indoor_target: "Active target (r03)", fallback_setpoint: "Fallback setpoint (r32)",
@@ -275,7 +289,13 @@ function detectEntities(hass, deviceId) {
 
 // ---------- visual editor ----------
 // Usually not on the pump's ESPHome device (a separate energy meter), so their lists are never limited to it.
-const EXTERNAL_KEYS = ["power"];
+const BUFFER_KEYS = ["system_pump", "buffer_temperature"];
+const EXTERNAL_KEYS = ["power", ...BUFFER_KEYS];
+
+function showBuffer(config) {
+  // Honour configurations written before the explicit checkbox was added.
+  return config.show_buffer ?? !!config.entities?.system_pump;
+}
 
 // The list is limited to the chosen device's entities, plus the one already set: an entity outside the list would
 // show as "unknown entity selected" in HA's picker.
@@ -287,7 +307,7 @@ function entitySelector(key, include, current) {
   return { entity: { domain, include_entities: ids } };
 }
 
-function editorSchema(lang, deviceEntities, entities = {}) {
+function editorSchema(lang, deviceEntities, entities = {}, buffered = false) {
   const L = EDITOR_LABELS[lang];
   return [
     {
@@ -329,7 +349,8 @@ function editorSchema(lang, deviceEntities, entities = {}) {
         flatten: true,
         name: group,
         title: L[group],
-        schema: keys.map((key) => ({ name: key, selector: entitySelector(key, deviceEntities, entities[key]) })),
+        schema: keys.filter((key) => buffered || !BUFFER_KEYS.includes(key))
+          .map((key) => ({ name: key, selector: entitySelector(key, deviceEntities, entities[key]) })),
       })),
     },
   ];
@@ -355,7 +376,9 @@ const CLICK_GROUPS = {
   hot_gas: ["val-hot-gas"],
   current: ["i18n:current", "val-current"],
   integral: ["i18n:integral", "val-integral"],
-  supply_target: ["i18n:supply_target", "val-target", "val-target-now"],
+  supply_target: ["i18n:target", "val-target"],
+  system_pump: ["system"],
+  buffer_temperature: ["buffer"],
   aux_3kw: ["heater", "val-aux"],
   supply: ["lbl-t1", "val-t1"],
   return: ["lbl-t2", "val-t2"],
@@ -372,7 +395,7 @@ const CLICK_GROUPS = {
   power: ["lbl-power", "power-track", "val-power"],
   mode: ["mode"],
 };
-// Without a binary sensor, the pumps fall back to their speed entity.
+// Pumps prefer a valid speed reading. A missing binary sensor can also fall back to the speed entity.
 const CLICK_FALLBACK = { brine_pump: "brine_pump_speed", supply_pump: "supply_pump_speed", aux_3kw: "aux_6kw" };
 
 const OFF = "#c4c7cc";
@@ -425,11 +448,28 @@ const STYLE = `
   svg.portrait { max-width: 520px; margin: 0 auto; }
   svg .bg { fill: transparent; }
   svg .box { fill: var(--card-background-color, #fff); }
-  svg .core { stroke: var(--card-background-color, #fff); }
+  svg .core { stroke: #fff; }
   svg .panel { fill: var(--secondary-background-color, #f8f9fa); }
   svg .lbl { fill: var(--secondary-text-color, #5f6368); }
   svg .val, svg .title { fill: var(--primary-text-color, #202124); }
   svg #power-track { fill: var(--divider-color, #dadce0); }
+  svg.dark #hpbg stop:first-child { stop-color: #162f49; }
+  svg.dark #hpbg stop:last-child { stop-color: #452e25; }
+  svg.dark #hpbg stop:not(:first-child):not(:last-child) { stop-color: #242b33; }
+  svg.dark .box { stroke: #84909f; }
+  svg.dark [id$="-pump"] > circle { fill: #242b33; stroke: #bac4d0; }
+  svg.dark #comparison-bg { fill: #242b33; }
+  svg.dark #target-panel { fill: #242b33; stroke: #485260; }
+  svg.dark .lbl { fill: #bac4d0; }
+  svg #val-mode { font-weight: bold; }
+  svg.portrait #st-valve { font-size: 11px; }
+  svg.portrait #val-outdoor { font-size: 19px; }
+  details { font-size: 14px; padding: 4px; color: var(--secondary-text-color); }
+  summary { cursor: pointer; padding: 8px; color: var(--primary-color, #1976d2); }
+  details button { background: transparent; color: inherit; border: 0; font: inherit; cursor: pointer;
+    display: flex; justify-content: space-between; width: 100%; padding: 10px 4px; }
+  details i { display: inline-block; width: 95px; height: 8px;
+    background: linear-gradient(90deg, #2563eb, #06b6d4, #22c55e, #eab308, #f97316, #dc2626); }
   svg .click { cursor: pointer; }
   svg .hit { fill: transparent; cursor: pointer; }
   svg .hit:hover { fill: var(--primary-color, #03a9f4); fill-opacity: 0.08; }
@@ -477,12 +517,14 @@ class ThermiaHeatpumpCard extends HTMLElement {
     if (config.device !== undefined && typeof config.device !== "string") throw new Error("device: must be a device id");
     if (config.power_max !== undefined && !(Number(config.power_max) > 0))
       throw new Error("power_max: must be a number of kW above 0");
+    if (config.show_buffer !== undefined && typeof config.show_buffer !== "boolean")
+      throw new Error("show_buffer: must be true or false");
     if (config.animation !== undefined && typeof config.animation !== "boolean")
       throw new Error("animation: must be true or false");
     this._config = config;
     this._ents = config.entities;
     this._detectedFor = undefined;
-    if (this._root) this._build();
+    if (this._root) { this._build(); this._update(); }
   }
 
   getCardSize() {
@@ -522,22 +564,43 @@ class ThermiaHeatpumpCard extends HTMLElement {
     if (!this._root) this._root = this.attachShadow({ mode: "open" });
     const title = this._config.title ? `<div class="card-title">${this._config.title}</div>` : "";
     this._layout = this._layoutFor(this._width);
-    const svg = this._layout === "portrait" ? SVG_PORTRAIT : SVG;
+    const portrait = this._layout === "portrait";
+    const buffered = showBuffer(this._config);
+    this._buffered = buffered;
+    const svg = portrait ? (buffered ? SVG_PORTRAIT_BUFFER : SVG_PORTRAIT) : (buffered ? SVG_BUFFER : SVG);
     this._root.innerHTML = `<style>${STYLE}</style><ha-card>${title}
       <div id="alarm-banner"><svg viewBox="0 0 24 24"><path d="M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z"/></svg><span id="alarm-text"></span></div>
       ${svg}</ha-card>`;
+    if (portrait) this._buildDetails();
     // the banner carries an icon <svg> of its own, so the drawing is the direct child of <ha-card>
     this._svg = this._root.querySelector("ha-card > svg");
     this._svg.classList.toggle("portrait", this._layout === "portrait");
     this._svg.classList.toggle("still", this._config.animation === false);
     this._svg.removeAttribute("width");
     this._svg.removeAttribute("height");
+    this._panel();
     for (const el of this._svg.querySelectorAll("[data-i18n]")) el.textContent = this._t(el.dataset.i18n);
+    if (portrait && !buffered) this._svg.querySelector('[data-i18n="mode"]').textContent = this._t("short_mode");
     this._hitsDone = false;
     this._lastStates = undefined;
     this._el("btn-sp-down").addEventListener("click", () => this._stepSetpoint(-1));
     this._el("btn-sp-up").addEventListener("click", () => this._stepSetpoint(1));
     this._root.getElementById("alarm-banner").addEventListener("click", () => this._moreInfo(this._alarmKey));
+  }
+
+  _buildDetails() {
+    const details = document.createElement("details");
+    details.innerHTML = `<summary>${this._t("details")}</summary>
+      <div>−5 °C <i></i> 55 °C · ━ ${this._t("inactive")}</div><p>${this._t("pipes")}</p>`;
+    for (const [key, label] of [["indoor_target", "active_target"], ["fallback_setpoint", "fallback_target"],
+      ["room_factor", "room_factor"], ["transmit", "transmit"]]) {
+      if (!this._ents[key]) continue;
+      const button = document.createElement("button");
+      button.innerHTML = `${this._t(label)}<b id="detail-${key}"></b>`;
+      button.addEventListener("click", () => this._moreInfo(key));
+      details.appendChild(button);
+    }
+    this._root.querySelector("ha-card").appendChild(details);
   }
 
   // `layout: auto` (default): the portrait drawing on narrow cards (phones), the landscape one otherwise.
@@ -588,8 +651,13 @@ class ThermiaHeatpumpCard extends HTMLElement {
     const NS = "http://www.w3.org/2000/svg";
     const layer = document.createElementNS(NS, "g");
     layer.setAttribute("id", "hit-layer");
-    for (const [key, refs] of Object.entries(CLICK_GROUPS)) {
-      const entityKey = this._ents[key] ? key : CLICK_FALLBACK[key];
+    // Disconnected readings must not create one giant rectangle over the intervening controls.
+    const groups = [...Object.entries(CLICK_GROUPS), ["supply", ["i18n:supply", "val-target-now"]],
+      ["compressor", ["st-compressor"]]];
+    for (const [key, refs] of groups) {
+      const speed = CLICK_FALLBACK[key];
+      const preferSpeed = key.endsWith("_pump") && speed && Number.isFinite(this._num(speed));
+      const entityKey = preferSpeed ? speed : this._ents[key] ? key : speed;
       if (!entityKey || !this._ents[entityKey]) continue;
       let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
       for (const ref of refs) {
@@ -598,13 +666,14 @@ class ThermiaHeatpumpCard extends HTMLElement {
           : this._el(ref);
         if (!el) continue;
         const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
         for (const [px, py] of [[r.left, r.top], [r.right, r.bottom]]) {
           const pt = new DOMPoint(px, py).matrixTransform(inv);
           x1 = Math.min(x1, pt.x); y1 = Math.min(y1, pt.y); x2 = Math.max(x2, pt.x); y2 = Math.max(y2, pt.y);
         }
       }
       if (!Number.isFinite(x1)) continue;
-      const pad = 4;
+      const pad = this._layout === "portrait" ? 1 : 3;
       const rect = document.createElementNS(NS, "rect");
       rect.setAttribute("class", "hit");
       rect.setAttribute("x", x1 - pad);
@@ -653,10 +722,17 @@ class ThermiaHeatpumpCard extends HTMLElement {
   // The refrigerant's dots take the pipe's colour, the liquids' dashes stay white.
   _stroke(id, color, flowing = color !== OFF) {
     const el = this._el(id);
-    if (el) el.style.stroke = color;
+    if (el) el.style.stroke = color === OFF && this._dark ? "#596370" : color;
     this._flow(id, flowing);
     const flow = id.startsWith("ref-") && this._el(`flow-${id}`);
-    if (flow) flow.style.stroke = color;
+    if (flow) {
+      flow.style.stroke = color;
+      this._el(`core-${id}`).style.display = flowing ? "" : "none";
+      for (const arrow of this._svg.querySelectorAll(`[data-ref="${id}"]`)) {
+        arrow.style.display = flowing ? "" : "none";
+        arrow.style.fill = color;
+      }
+    }
   }
 
   _flow(id, on) {
@@ -667,6 +743,12 @@ class ThermiaHeatpumpCard extends HTMLElement {
   _fill(id, color) {
     const el = this._el(id);
     if (el) el.style.fill = color;
+  }
+
+  _arrows(circuit, active) {
+    for (const el of this._svg.querySelectorAll(`[data-circuit="${circuit}"]`)) {
+      el.style.display = active ? "" : "none";
+    }
   }
 
   _spin(id, on) {
@@ -680,7 +762,7 @@ class ThermiaHeatpumpCard extends HTMLElement {
 
   _temp(key, id, decimals = 1, suffix = " °C") {
     const t = this._num(key);
-    this._text(id, this._fmt(t, decimals, suffix), Number.isFinite(t) ? tcol(t) : undefined);
+    this._text(id, this._fmt(t, decimals, suffix), this._ink(t));
     return t;
   }
 
@@ -694,12 +776,53 @@ class ThermiaHeatpumpCard extends HTMLElement {
     return unit === "W" || v > 50 ? v / 1000 : v;
   }
 
-  // A pump runs if its binary sensor says so; without one, if its speed is above 0.
+  // A binary contact can describe a different pump. Zero is also a valid speed.
   _pumpOn(binKey, speedKey) {
-    const on = this._on(binKey);
-    if (on !== undefined) return on;
     const speed = this._num(speedKey);
-    return Number.isFinite(speed) ? speed > 0 : undefined;
+    return Number.isFinite(speed) ? speed > 0 : this._on(binKey);
+  }
+
+  _ink(t) {
+    if (!Number.isFinite(t)) return "";
+    if (t < 10) return this._dark ? "#75dbff" : "#0768a0";
+    if (t < 25) return this._dark ? "#86dfbc" : "#137353";
+    if (t < 45) return this._dark ? "#ffc266" : "#915100";
+    return this._dark ? "#ff9c77" : "#ab3a0c";
+  }
+
+  _fitText(id, maxWidth) {
+    const label = this._el(id);
+    if (!label || label.dataset.fitted === label.textContent) return;
+    label.removeAttribute("textLength");
+    const width = label.getComputedTextLength();
+    if (!width) return;
+    if (width > maxWidth) {
+      label.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      label.setAttribute("textLength", maxWidth);
+    }
+    label.dataset.fitted = label.textContent;
+  }
+
+  _panel() {
+    const current = !!this._ents.current;
+    const power = !!this._ents.power;
+    const phone = this._layout === "portrait";
+    const row = this._el("row-current");
+    const watts = this._el("row-power");
+    row.style.display = current ? "" : "none";
+    watts.style.display = power ? "" : "none";
+    if (phone) {
+      this._el("metrics-rule").style.display = current || power ? "" : "none";
+      this._el("power-rule").style.display = current && power ? "" : "none";
+      this._el("target-panel").setAttribute("height", current || power ? 124 : 68);
+      row.setAttribute("transform", power ? "" : "translate(80,0)");
+      watts.setAttribute("transform", current ? "" : "translate(-60,0)");
+    } else {
+      const offset = (current ? 0 : 36) + (power ? 0 : 54);
+      this._el("metrics").setAttribute("transform", `translate(${offset},0)`);
+      row.setAttribute("transform", `translate(${offset},0)`);
+      watts.setAttribute("transform", `translate(${current ? 0 : -36},0)`);
+    }
   }
 
   _update() {
@@ -711,7 +834,18 @@ class ThermiaHeatpumpCard extends HTMLElement {
     if (this._lastStates && states.length === this._lastStates.length &&
         states.every((st, i) => st === this._lastStates[i])) return;
     this._lastStates = states;
+    const speedSources = ["brine_pump_speed", "supply_pump_speed"]
+      .map((key) => Number.isFinite(this._num(key))).join();
+    if (speedSources !== this._speedSources) {
+      this._speedSources = speedSources;
+      this._el("hit-layer")?.remove();
+      this._hitsDone = false;
+    }
     if (!this._hitsDone) requestAnimationFrame(() => this._addHitAreas());
+
+    this._dark = dark;
+    this._svg.classList.toggle("dark", dark);
+    const phone = this._layout === "portrait";
 
     // outdoor
     const outdoor = this._temp("outdoor", "val-outdoor");
@@ -726,7 +860,30 @@ class ThermiaHeatpumpCard extends HTMLElement {
       hsEl.style.fontWeight = stopped ? "bold" : "";
     }
 
-    // ground loop
+    const bo = this._updateBrine();
+    const comp = this._on("compressor");
+    const kw = (this._on("aux_3kw") ? 3 : 0) + (this._on("aux_6kw") ? 6 : 0);
+    const t1 = this._num("supply");
+    const t2 = this._num("return");
+    this._updateHeatPump(comp, kw, bo, t1, t2);
+    this._updateMode();
+    this._updateHeating(comp, kw, t1, t2);
+    this._updateRoom();
+    this._updateAlarms();
+    this._fitText("val-mode", phone ? (this._buffered ? 136 : 98) : 140);
+    this._fitText("val-t1", phone ? 51 : 83);
+    this._fitText("val-t2", phone ? 61 : 83);
+    this._fitText("val-buffer", phone ? 94 : 64);
+    this._fitText("val-power", phone ? 114 : 73);
+    this._fitText("val-current", phone ? 82 : 40);
+    this._fitText("val-integral", phone ? 78 : 53);
+    this._fitText("st-room-alarm-text", phone ? 143 : 98);
+    this._fitText("val-hot-gas", phone ? 74 : 85);
+    this._fitText("val-heatstop", phone ? 99 : 145);
+  }
+
+  _updateBrine() {
+    const dark = this._dark;
     const brineOn = this._pumpOn("brine_pump", "brine_pump_speed");
     const bi = this._temp("brine_in", "val-brine-in");
     const bo = this._temp("brine_out", "val-brine-out");
@@ -734,54 +891,38 @@ class ThermiaHeatpumpCard extends HTMLElement {
     const boCol = brineOn === false ? OFF : tcol(bo);
     for (const id of ["pipe-brine-in", "pipe-borehole-up", "coil-evaporator"]) this._stroke(id, biCol);
     for (const id of ["pipe-brine-out", "pipe-borehole-down"]) this._stroke(id, boCol);
+    this._arrows("brine-in", biCol !== OFF);
+    this._arrows("brine-out", boCol !== OFF);
     this._fill("evaporator", tcol(bi));
     this._text("val-brine-pwm", this._fmt(this._num("brine_pump_speed"), 0, " %"));
-    this._fill("st-brine-pump", brineOn ? "#1a73e8" : "#9aa0a6");
+    this._fill("st-brine-pump", brineOn ? (dark ? "#71b4ff" : "#1a73e8") : "#9aa0a6");
     this._spin("st-brine-pump", brineOn);
 
-    // heat pump
-    const comp = this._on("compressor");
+    return bo;
+  }
+
+  _updateHeatPump(comp, kw, bo, t1, t2) {
+    const dark = this._dark;
+    const phone = this._layout === "portrait";
     const hotGas = this._num("hot_gas");
-    const t1 = this._num("supply");
-    const t2 = this._num("return");
     this._fill("st-compressor-disc", comp ? "#7cb342" : "#bdc1c6");
     this._spin("compressor-fan", comp);
     this._text("st-compressor", this._t(comp ? "compressor_on" : "compressor_off"),
-      comp ? "#137333" : "var(--secondary-text-color, #5f6368)");
-    this._fill("st-compressor-bg", comp ? "#e6f4ea" : CHIP_OFF);
+      comp ? (dark ? "#8fe6ae" : "#137333") : "var(--secondary-text-color, #5f6368)");
+    this._fill("st-compressor-bg", comp ? (dark ? "#193e32" : "#e6f4ea") : CHIP_OFF);
     this._stroke("ref-suction", comp ? tcol(bo - 4) : OFF);
     this._stroke("ref-discharge", comp ? tcol(hotGas) : OFF);
     this._stroke("ref-liquid", comp ? tcol(t2) : OFF);
     this._stroke("ref-expanded", comp ? tcol(bo - 8) : OFF);
-    this._text("val-hot-gas", this._fmt(hotGas, 0, " °C"), Number.isFinite(hotGas) ? tcol(hotGas) : undefined);
-    this._text("val-current", this._fmt(this._num("current"), 1, " A"));
+    this._text("val-hot-gas", this._fmt(hotGas, 0, " °C"), this._ink(hotGas));
+    this._text("val-current", this._fmt(this._num("current"), 1, phone ? " A" : ""));
     // aux heaters: total power of the stages that are on
-    const kw = (this._on("aux_3kw") ? 3 : 0) + (this._on("aux_6kw") ? 6 : 0);
     const auxKnown = this._state("aux_3kw") || this._state("aux_6kw");
-    this._text("val-aux", auxKnown ? `${kw} kW` : "—", kw ? "#c5221f" : "var(--secondary-text-color, #80868b)");
+    this._text("val-aux", auxKnown ? `${kw} kW` : "—", kw ? (dark ? "#ff9c77" : "#c5221f") : "var(--secondary-text-color, #80868b)");
     this._stroke("st-heater-coil", kw ? "#ea4335" : "#9aa0a6");
     const integral = this._num("integral");
-    this._text("val-integral", this._fmt(integral, 0, " °C·min"),
-      Number.isFinite(integral) && integral < 0 ? "#c5221f" : undefined);
-    this._temp("supply_target", "val-target");
-    this._text("val-target-now", Number.isFinite(t1) ? ` (T1 ${this._fmt(t1, 1, " °C")})` : "");
-    // The current and power rows are hidden without their entity; the power row moves up into the current's place
-    // and the panel gets shorter.
-    const hasCurrent = !!this._ents.current;
-    const hasPower = !!this._ents.power;
-    const rowCurrent = this._el("row-current");
-    const rowPower = this._el("row-power");
-    const panel = this._el("target-panel");
-    const step = panel ? Number(panel.dataset.step) : 0;
-    if (rowCurrent) rowCurrent.style.display = hasCurrent ? "" : "none";
-    if (rowPower) {
-      rowPower.style.display = hasPower ? "" : "none";
-      rowPower.setAttribute("transform", hasCurrent ? "" : `translate(0,${-step})`);
-    }
-    if (panel) {
-      if (!panel.dataset.hFull) panel.dataset.hFull = panel.getAttribute("height");
-      panel.setAttribute("height", Number(panel.dataset.hFull) - step * (!hasCurrent + !hasPower));
-    }
+    this._text("val-integral", this._fmt(integral, 0, ""));
+    this._text("val-target-now", this._fmt(t1, 1, ""), this._ink(t1));
     // power: bar on a 0..power_max kW scale (the compressor's range); above it the aux heaters run: full and red.
     const power = this._kw("power");
     const powerMax = Number(this._config.power_max) || 3;
@@ -793,7 +934,11 @@ class ThermiaHeatpumpCard extends HTMLElement {
       bar.setAttribute("width", (Number(track.getAttribute("width")) * f).toFixed(1));
       bar.style.fill = over ? "#ea4335" : "#1a73e8";
     }
-    this._text("val-power", this._fmt(power, 2, " kW"), over ? "#c5221f" : "");
+    this._text("val-power", this._fmt(power, 2, " kW"), over ? (dark ? "#ff9c77" : "#c5221f") : "");
+  }
+
+  _updateMode() {
+    const phone = this._layout === "portrait";
     // operating mode: icon and text of the current mode; a click opens the entity (where it can be changed)
     const modeEl = this._el("mode");
     if (modeEl) modeEl.style.display = this._ents.mode ? "" : "none";
@@ -806,46 +951,95 @@ class ThermiaHeatpumpCard extends HTMLElement {
     }
     this._fill("ic-mode", MODE_STYLE[mode][0]);
     this._fill("ic-mode-bg", MODE_STYLE[mode][1]);
-    this._text("val-mode", !modeLive ? "—" : mode === "other" ? modeSt.state : this._t(`mode_${mode}`));
+    const inlineMode = phone && !this._buffered;
+    const compactMode = inlineMode && ["heatpump", "heater", "hotwater"].includes(mode);
+    const modeLabel = mode === "other" ? modeSt?.state : this._t(`${compactMode ? "short" : "mode"}_${mode}`);
+    this._text("val-mode", modeLive ? modeLabel : "—");
+  }
 
+  _updateHeating(comp, kw, t1, t2) {
+    const dark = this._dark;
+    const phone = this._layout === "portrait";
     // heating / DHW side
     const dhw = this._on("hotwater_production") === true;
     const supplyOn = this._pumpOn("supply_pump", "supply_pump_speed");
-    this._temp("supply", "val-t1");
-    this._temp("return", "val-t2");
+    const heating = !dhw && supplyOn !== false && !!(comp || kw);
+    const target = this._num("supply_target");
+    this._text("val-target", this._fmt(target, 1, ""), heating ? this._ink(target) : "var(--secondary-text-color, #69717c)");
+    const compare = heating && Number.isFinite(t1) && Number.isFinite(target);
+    this._el("comparison").style.visibility = compare ? "" : "hidden";
+    if (phone) this._el("comparison-bg").style.visibility = compare ? "" : "hidden";
+    this._fill("comparison", t1 < target ? (dark ? "#ffad5c" : "#c65900") : "var(--secondary-text-color, #69717c)");
+    this._text("val-t1", (phone && Number.isFinite(t1) ? "↑" : "") + this._fmt(t1, 1, phone ? "°" : " °C"), this._ink(t1));
+    this._text("val-t2", this._fmt(t2, 1, phone ? "°↓" : " °C"), this._ink(t2));
     const hot = supplyOn === false ? OFF : tcol(t1);
     const ret = supplyOn === false ? OFF : tcol(t2);
     this._stroke("pipe-supply", hot);
     this._stroke("pipe-return", ret);
-    this._stroke("coil-condenser", tcol(t1), supplyOn !== false && Number.isFinite(t1));
+    this._stroke("coil-condenser", hot);
     this._fill("condenser", tcol(t1));
     this._stroke("pipe-co-supply", dhw ? OFF : hot);
     this._stroke("pipe-co-return", dhw ? OFF : ret);
     this._stroke("pipe-cwu-supply", dhw ? hot : OFF);
     this._stroke("pipe-cwu-return", dhw ? ret : OFF);
     this._stroke("pipe-cwu-coil", dhw ? hot : OFF);
-    const gIn = this._el("grad-floor-in");
-    const gOut = this._el("grad-floor-out");
-    if (gIn) gIn.setAttribute("stop-color", dhw ? OFF : hot);
-    if (gOut) gOut.setAttribute("stop-color", dhw ? OFF : ret);
-    this._flow("pipe-floor", !dhw && hot !== OFF);
-    this._fill("st-valve-co", dhw ? "#ffffff" : hot);
-    this._fill("st-valve-cwu", dhw ? hot : "#ffffff");
+    const buffered = this._buffered;
+    const system = buffered ? this._on("system_pump") : undefined;
+    const buffer = this._num("buffer_temperature");
+    const measured = Number.isFinite(buffer);
+    const floorOn = buffered ? system === true : !dhw && supplyOn !== false;
+    const floorIn = floorOn ? tcol(buffered && measured ? buffer : t1) : OFF;
+    const floorOut = floorOn ? tcol(t2) : OFF;
+    if (buffered) {
+      this._el("buffer-in").setAttribute("stop-color", tcol(measured ? buffer : t1));
+      this._el("buffer-out").setAttribute("stop-color", tcol(measured ? buffer : t2));
+      this._el("lbl-buffer").setAttribute("dy", this._ents.buffer_temperature ? -10 : 0);
+      this._text("val-buffer", this._ents.buffer_temperature ? this._fmt(buffer, 1, " °C") : "", this._ink(buffer));
+      this._spin("st-system-pump", system);
+      this._fill("st-system-pump", system ? (dark ? "#71b4ff" : "#1a73e8") : "#9aa0a6");
+      this._text("val-system", system === undefined ? "—" : system ? "ON" : "OFF",
+        system ? "" : "var(--secondary-text-color, #69717c)");
+      this._stroke("pipe-sys-supply", floorIn);
+      this._stroke("pipe-sys-return", floorOut);
+    }
+    for (const [end, color] of [["in", floorIn], ["out", floorOut]]) {
+      this._el(`grad-floor-${end}`).setAttribute("stop-color", dark && color === OFF ? "#596370" : color);
+    }
+    this._flow("pipe-floor", floorOn && floorIn !== OFF);
+    this._arrows("internal", ret !== OFF);
+    this._arrows("co", !dhw && hot !== OFF);
+    this._arrows("co-return", !dhw && ret !== OFF);
+    this._arrows("dhw", dhw && hot !== OFF);
+    this._arrows("system", system && floorIn !== OFF);
+    this._arrows("system-return", system && floorOut !== OFF);
+    const unknown = !dhw && !heating && !system && !supplyOn &&
+      (supplyOn === undefined || (buffered && system === undefined));
+    const activity = unknown ? null : dhw ? "running_dhw" : heating ? "running_co" : system ? "circulating"
+      : supplyOn ? "circulation" : "idle";
+    const [ink, bg] = dhw ? ["#1359a8", "#e8f0fe"] : heating ? ["#994500", "#fff0dc"]
+      : system || supplyOn ? ["#12634a", "#e1f4ec"] : ["#5f6368", "#f1f3f4"];
+    this._fill("activity-dot", ink);
+    this._fill("activity-bg", bg);
+    this._text("activity-text", activity ? this._t(activity) : "—", ink);
+    this._fill("st-valve-co", dhw ? "var(--card-background-color, #fff)" : hot);
+    this._fill("st-valve-cwu", dhw ? hot : "var(--card-background-color, #fff)");
     // the arrow points where the water goes in the drawing: CO right / CWU down, or CO up / CWU right in portrait
     const arrow = this._layout === "portrait" ? (dhw ? "→" : "↑") : (dhw ? "↓" : "→");
     this._text("st-valve", `${arrow} ${this._t(dhw ? "hot_water" : "heating")}`, dhw ? "#1a73e8" : "#c5221f");
     this._fill("st-valve-bg", dhw ? "#e8f0fe" : "#fce8e6");
     this._text("val-supply-pwm", this._fmt(this._num("supply_pump_speed"), 0, " %"));
-    this._fill("st-supply-pump", supplyOn ? "#1a73e8" : "#9aa0a6");
+    this._fill("st-supply-pump", supplyOn ? (dark ? "#71b4ff" : "#1a73e8") : "#9aa0a6");
     this._spin("st-supply-pump", supplyOn);
     const t3 = this._num("hotwater");
-    this._text("val-t3", this._fmt(t3, 0, " °C"), Number.isFinite(t3) ? tcol(t3) : undefined);
+    this._text("val-t3", this._fmt(t3, 0, " °C"), this._ink(t3));
     this._fill("fill-tank", tcol(t3));
+  }
 
-    // room sensor
-    // the display contrasts with the theme: dark on a light one, light on a dark one
-    const lcdText = dark ? "#174ea6" : "#8ab4f8";
-    this._fill("lcd", dark ? "#e8eaed" : "#202124");
+  _updateRoom() {
+    const dark = this._dark;
+    const phone = this._layout === "portrait";
+    const lcdText = "#8ab4f8";
+    this._fill("lcd", dark ? "#10161d" : "#202124");
     this._fill("ic-room", lcdText);
     this._text("val-room", this._fmt(this._num("room_temperature"), 1, "°"), lcdText);
     // While a +/- change is waiting to be sent, keep showing it instead of the old state.
@@ -883,6 +1077,23 @@ class ThermiaHeatpumpCard extends HTMLElement {
     this._text("st-room-alarm-text", this._t(alarm ? "sensor_alarm" : ignored ? "sensor_ignored" : "sensor_ok"),
       alarm ? "#c5221f" : ignored ? "#b06000" : "#137333");
 
+    if (phone) {
+      for (const [key, value] of Object.entries({
+        indoor_target: this._fmt(this._num("indoor_target"), 1, " °C"),
+        fallback_setpoint: this._fmt(fb, 1, " °C"), room_factor: this._fmt(factor, 0, ""),
+        transmit: this._on("transmit") === undefined ? "—" : txOff ? "OFF" : "ON",
+      })) {
+        const el = this._root.getElementById(`detail-${key}`);
+        if (el) {
+          el.textContent = value;
+          el.style.color = key === "fallback_setpoint" && unused ? "var(--primary-color, #1976d2)" : "";
+        }
+      }
+    }
+  }
+
+  _updateAlarms() {
+    const dark = this._dark;
     // alarms: the banner above the drawing appears while any alarm entity is on and lists them all;
     // a click opens the first active one (more-info). No alarm entities configured -> nothing shows.
     const banner = this._root.getElementById("alarm-banner");
@@ -933,8 +1144,8 @@ class ThermiaHeatpumpCard extends HTMLElement {
 
 class ThermiaHeatpumpCardEditor extends HTMLElement {
   // Exposed for tests.
-  static schema(lang, deviceEntities, entities) {
-    return editorSchema(lang, deviceEntities, entities);
+  static schema(lang, deviceEntities, entities, buffered) {
+    return editorSchema(lang, deviceEntities, entities, buffered);
   }
 
   setConfig(config) {
@@ -953,16 +1164,31 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
       if (this._loading) return;
       this._loading = true;
       await loadHaForm();
+      const label = document.createElement("label");
+      label.style.cssText = "display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer";
+      this._bufferCheckbox = document.createElement("input");
+      this._bufferCheckbox.type = "checkbox";
+      this._bufferCheckbox.name = "show_buffer";
+      this._bufferCheckbox.style.cssText = "width:20px;height:20px;accent-color:var(--primary-color);cursor:pointer";
+      this._bufferLabel = document.createElement("span");
+      label.append(this._bufferCheckbox, this._bufferLabel);
+      this._bufferCheckbox.addEventListener("change", () => {
+        this._changed({ ...this._config, show_buffer: this._bufferCheckbox.checked });
+      });
+      this.appendChild(label);
       this._form = document.createElement("ha-form");
-      this._form.addEventListener("value-changed", (ev) => this._changed(ev.detail.value));
+      this._form.addEventListener("value-changed", (ev) => this._changed({ ...ev.detail.value, show_buffer: this._bufferCheckbox.checked }));
       this.appendChild(this._form);
     }
     this._fillMissing();
     const lang = langOf(this._hass);
+    const buffered = showBuffer(this._config);
+    this._bufferCheckbox.checked = buffered;
+    this._bufferLabel.textContent = EDITOR_LABELS[lang].show_buffer;
     this._form.hass = this._hass;
     this._form.computeLabel = (schema) => EDITOR_LABELS[lang][schema.name] || schema.name;
     this._form.data = { ...this._config, animation: this._config.animation !== false };
-    this._form.schema = editorSchema(lang, deviceEntityIds(this._hass, this._config.device), this._config.entities);
+    this._form.schema = editorSchema(lang, deviceEntityIds(this._hass, this._config.device), this._config.entities, buffered);
   }
 
   // Entities the device has but the config does not (e.g. keys added in a newer card version, or firmware
@@ -986,7 +1212,13 @@ class ThermiaHeatpumpCardEditor extends HTMLElement {
     // With a device, a cleared entity is kept as "" so that detection does not fill it in again (it stays hidden);
     // without one, it is simply dropped.
     // (ha-form may send a cleared picker as "" / undefined or drop the key, so the previous keys count too.)
-    const picked = value.entities || {};
+    const picked = { ...value.entities };
+    // Hidden pickers may be absent from the ha-form event. Preserve both assignments.
+    if (!showBuffer(value)) {
+      for (const key of BUFFER_KEYS) {
+        if (key in prev.entities) picked[key] = prev.entities[key];
+      }
+    }
     const keys = new Set([...Object.keys(prev.entities || {}), ...Object.keys(picked)]);
     const cfg = { ...value, entities: Object.fromEntries([...keys]
       .filter((k) => picked[k] || (value.device && k in (prev.entities || {})))

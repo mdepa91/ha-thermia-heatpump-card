@@ -25,7 +25,7 @@ with sync_playwright() as p:
         "heater icon": "c.shadowRoot.getElementById('heater')",
         "label T1": "c.shadowRoot.getElementById('lbl-t1')",
         "hot gas value": "c.shadowRoot.getElementById('val-hot-gas')",
-        "pump CO (return)": "c.shadowRoot.getElementById('supply-pump')",
+        "circulation pump (return)": "c.shadowRoot.getElementById('supply-pump')",
         "transmit icon": "c.shadowRoot.getElementById('ic-transmit')",
         "label 'Aktywna (r03)'": "c.shadowRoot.querySelector('[data-i18n=\"active_target\"]')",
         "mode icon": "c.shadowRoot.getElementById('ic-mode-bg')",
@@ -65,7 +65,7 @@ with sync_playwright() as p:
       return {skipped_when_unchanged: skipped, redrawn_on_change: el.textContent};
     }""")
 
-    # CPU cost of the animations (3 cards, 6 spinning icons in total), 5 s each
+    # CPU cost of the animations (all scenarios), 5 s each
     cdp = page.context.new_cdp_session(page)
     cdp.send("Performance.enable")
 
@@ -76,7 +76,7 @@ with sync_playwright() as p:
         return round(100 * (m1["TaskDuration"] - m0["TaskDuration"]) / (ms / 1000), 2)
 
     running = busy()
-    page.evaluate("document.querySelectorAll('thermia-heatpump-card').forEach(c => c.shadowRoot.querySelector('svg').classList.add('paused'))")
+    page.evaluate("document.querySelectorAll('thermia-heatpump-card').forEach(c => c.shadowRoot.querySelector('ha-card > svg').classList.add('paused'))")
     paused = busy()
     page.evaluate("document.querySelectorAll('.wrap').forEach(w => w.remove())")
     empty = busy()

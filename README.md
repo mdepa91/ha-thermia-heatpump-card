@@ -32,7 +32,7 @@ follow the temperatures.*
 - **Setpoint:** the − / + buttons change the room setpoint. Quick repeated clicks are sent as one
   `number.set_value` call.
 - **Click a value, its label or its icon** to open the more-info dialog of its entity.
-- **Aux heaters** are drawn in the supply line before the heating pump, with the total power on (0 / 3 / 6 / 9 kW).
+- **Aux heaters** are drawn in the supply line before the 3-way valve, with the total power on (0 / 3 / 6 / 9 kW).
 - **Power draw** (optional, any W / kW sensor, e.g. an energy meter): a bar on a 0–3 kW scale, the compressor's
   range. Above the scale the aux heaters run: the bar is full and red. Change the scale with `power_max:`.
 - **Operating mode** (optional, esphome-thermia `setting_main_mode`): an icon for the current mode (off, auto, heat
@@ -47,7 +47,7 @@ follow the temperatures.*
 - **Picks the entities for you:** choose the ESPHome device and the card fills in the entities. It uses the card
   map published by esphome-thermia / esphome-thermia-room, and falls back to keywords in the entity names (PL / EN).
 - **Visual editor:** entity lists grouped like the drawing and limited to the chosen device (except
-  `power`, which usually comes from a separate meter). Opening the editor fills in entities the device has but the
+  `power`, `system_pump` and `buffer_temperature`). Opening the editor fills in entities the device has but the
   card config does not yet (e.g. after an update that added new keys). The editor also gives
   the card the *Layout* tab in Sections views (full width, height).
 
@@ -92,6 +92,7 @@ title: Heat pump            # optional
 language: pl               # optional: pl | en, default = Home Assistant language
 layout: auto               # optional: auto | landscape | portrait, default auto (portrait below 700 px)
 power_max: 3               # optional: power bar scale in kW, default 3
+show_buffer: false         # buffer tank and additional circulation pump
 animation: true            # optional: false stops every animation (flow, pumps, compressor), default true
 entities:
   outdoor: sensor.thermia_temp_outdoor
@@ -111,6 +112,8 @@ entities:
   supply_target: sensor.thermia_supply_target
   supply_pump: binary_sensor.thermia_supply_pump
   supply_pump_speed: sensor.thermia_supply_pump_speed
+  # system_pump: binary_sensor.heating_system_pump
+  # buffer_temperature: sensor.heating_buffer_temperature
   hotwater_production: binary_sensor.thermia_hotwater_production
   hotwater: sensor.thermia_hotwater_t3
   room_temperature: number.thermia_room_temperature
@@ -127,9 +130,9 @@ entities:
 
 Every key is optional. A missing or unavailable entity shows `—`.
 
-**Size:** the landscape drawing keeps its proportions (about 990 × 600), so its height follows the width the dashboard gives
+**Size:** the landscape drawing keeps its proportions (about 990 × 562), so its height follows the width the dashboard gives
 the card. The card asks for the full width of its section, but in a *Sections* view a section is a narrow column by
-default, and a card narrower than 700 px shows the portrait drawing (420 × 1105, at most 520 px wide) instead.
+default, and a card narrower than 700 px shows the portrait drawing (420 × 828 or 420 × 888 with a buffer, at most 520 px wide) instead.
 For the landscape drawing, widen the section with `column_span`, or put the card in a *Panel* view:
 
 ```yaml
@@ -153,9 +156,11 @@ views:
 | `compressor` | `compressor` | Compressor (spins when on) |
 | `hot_gas`, `current` | `temp_hot_gas`, `current` | Hot gas over the discharge pipe; "Current" row in the panel under the compressor, hidden when not set |
 | `aux_3kw`, `aux_6kw` | `aux_3kw`, `aux_6kw` | Heater in the supply line, total kW above it |
-| `integral` | `integral` | Integral (red when negative) |
-| `supply`, `return`, `supply_target` | `temp_supply`, `temp_return`, `temp_supply_target` | T1, T2, supply target (with the current T1 in brackets) |
-| `supply_pump`, `supply_pump_speed` | `supply_pump`, `supply_pump_speed` | Heating pump (on/off, %) |
+| `integral` | `integral` | Integral (°C·min) |
+| `supply`, `return`, `supply_target` | `temp_supply`, `temp_return`, `temp_supply_target` | T1 ↑, T2 ↓ and heating target, dimmed during hot water production |
+| `supply_pump`, `supply_pump_speed` | `supply_pump`, `supply_pump_speed` | Internal circulation pump (speed first, then on/off) |
+| `system_pump` | Manually selected binary entity | Pump status between the buffer and the house |
+| `buffer_temperature` | Optional temperature sensor in °C | Buffer reading with `show_buffer: true` |
 | `hotwater_production` | `hotwater_production` | 3-way valve: on = hot water, off = heating |
 | `hotwater` | `temp_hotwater` | T3 in the tank |
 | `room_temperature` | `room_temperature` (thermia_room) or `temp_indoor` | Room sensor display |
@@ -172,7 +177,24 @@ views:
 While the pump does not use the room sensor (alarm, room factor 0 or transmission off), the display and the setpoint
 fade and the fallback setpoint (r32), the target in use, is highlighted.
 
-A pump counts as running if its binary sensor is on. Without one, it counts as running when its speed is above 0.
+### Circulation pumps and buffer
+
+For the internal circulation pump and the brine pump, a valid speed reading takes priority, including 0%.
+The binary sensor is a fallback when speed is missing or unavailable. For example, 67% during DHW production
+keeps the circulation pump and the tank circuit active even if `supply_pump` is off.
+
+Check **Show buffer tank and additional circulation pump** in the editor or set `show_buffer: true`
+at the top level of the card YAML. Under **Entities → Heating / hot water**, manually select `system_pump`
+and optionally `buffer_temperature`. Without a pump signal the card shows “—” and a grey house circuit.
+Unchecking the option hides both components and keeps the selected entities. If you omit `show_buffer`,
+the buffer appears only when `system_pump` is configured.
+
+The house circuit follows the system pump
+independently of the compressor and the DHW valve. Without a buffer reading the tank colour interpolates
+between T1 and T2. Pipe colours are illustrative when there are no separate house circuit sensors.
+
+On phones, expand **Legend and details** for the colour scale, room targets, room factor and transmission.
+The activity label is inferred from the DHW signal, compressor, heaters and pumps. The mode icon shows the selected setting.
 
 ## Performance
 
@@ -190,8 +212,9 @@ A pump counts as running if its binary sensor is on. Without one, it counts as r
 python3 build.py            # regenerates src/heatpump*.svg and writes dist/thermia-heatpump-card.js
 ```
 
-- `src/schematic.py` draws both pictures (landscape `heatpump.svg`, portrait `heatpump-portrait.svg`) and is their
-  single source. Both use the same `id` for every dynamic element, and every label has a `data-i18n` key.
+- `src/landscape.py` and `src/portrait.py` define the layouts. Shared SVG components live in `src/components.py`.
+  `src/schematic.py` generates both layouts with and without a buffer. Do not edit the generated SVGs by hand.
+- `test/circuits.py` checks the circuits, click targets and optional entities. Run it like `test/render.py`.
 - `src/card.js` is the card logic and the PL / EN texts.
 - `test/index.html` renders eight scenarios (three of them phone-sized) with a fake `hass` object. `test/render.py` screenshots them in Chromium
   and checks the buttons and the more-info dialog. `test/demo.html` + `test/demo.py` record `docs/demo.webp`:
